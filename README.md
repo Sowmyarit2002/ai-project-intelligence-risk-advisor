@@ -6,7 +6,7 @@ An AI-powered platform for analyzing project documents, identifying risks and bl
 
 Features & Milestones
 
-Milestone 1 – Document Ingestion & Semantic Search
+Milestone 1 – Document Ingestion and Semantic Search
 
 - Supports PDF, DOCX, CSV, and TXT files.
 - Text extraction, chunking, and embedding generation.
