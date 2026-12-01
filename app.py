@@ -36,6 +36,98 @@ st.set_page_config(
 
 
 # --------------------------------------------------
+# THEME (UI only)
+# --------------------------------------------------
+# Every colour used by the interface comes from this table, so the sidebar
+# toggle switches the whole application at once.
+
+THEMES = {
+    "dark": {
+        "scheme": "dark",
+        "bg": "#0B1630",
+        "sidebar": "#081225",
+        "card": "#142442",
+        "card-2": "#1B2F50",
+        "line": "#243B62",
+        "line-strong": "#35527F",
+        "text": "#FFFFFF",
+        "muted": "#B8C7DC",
+        "heading": "#FFFFFF",
+        "accent": "#4F8CFF",
+        "accent-2": "#38BDF8",
+        "accent-text": "#8DB4FF",
+        "accent-soft": "rgba(79, 140, 255, 0.15)",
+        "accent-line": "rgba(79, 140, 255, 0.45)",
+        "on-accent": "#081225",
+        "nav-active-bg": "#4F8CFF",
+        "nav-active-text": "#081225",
+        "success": "#2ECC71",
+        "success-text": "#4FE08C",
+        "success-soft": "rgba(46, 204, 113, 0.14)",
+        "warning": "#F4B942",
+        "warning-text": "#F8CB6B",
+        "warning-soft": "rgba(244, 185, 66, 0.14)",
+        "error": "#FF647C",
+        "error-text": "#FF93A4",
+        "error-soft": "rgba(255, 100, 124, 0.14)",
+        "orange": "#FF8F4D",
+        "track": "#243B62",
+        "header": "rgba(11, 22, 48, 0.92)",
+        "shadow": "0 12px 30px -18px rgba(0, 0, 0, 0.75)",
+    },
+    "light": {
+        "scheme": "light",
+        "bg": "#F4F7FB",
+        "sidebar": "#FFFFFF",
+        "card": "#FFFFFF",
+        "card-2": "#F1F5FB",
+        "line": "#E2E8F0",
+        "line-strong": "#CBD5E1",
+        "text": "#17243B",
+        "muted": "#5B6A80",
+        "heading": "#142B4A",
+        "accent": "#2563EB",
+        "accent-2": "#24466B",
+        "accent-text": "#1D4FBF",
+        "accent-soft": "rgba(37, 99, 235, 0.09)",
+        "accent-line": "rgba(37, 99, 235, 0.35)",
+        "on-accent": "#FFFFFF",
+        "nav-active-bg": "#142B4A",
+        "nav-active-text": "#FFFFFF",
+        "success": "#16865D",
+        "success-text": "#11704D",
+        "success-soft": "rgba(22, 134, 93, 0.10)",
+        "warning": "#D99A22",
+        "warning-text": "#8A5D06",
+        "warning-soft": "rgba(217, 154, 34, 0.13)",
+        "error": "#DC5265",
+        "error-text": "#B32F44",
+        "error-soft": "rgba(220, 82, 101, 0.10)",
+        "orange": "#D9701F",
+        "track": "#E2E8F0",
+        "header": "rgba(244, 247, 251, 0.92)",
+        "shadow": "0 10px 26px -18px rgba(20, 43, 74, 0.35)",
+    },
+}
+
+THEME_KEY = "ui_dark_mode"
+
+
+def active_theme():
+    """Colours of the theme currently chosen in the sidebar (dark by default)."""
+    return THEMES["dark" if st.session_state.get(THEME_KEY, True) else "light"]
+
+
+def theme_css_variables(theme):
+    variables = "".join(
+        f"--{name}:{value};"
+        for name, value in theme.items()
+        if name != "scheme"
+    )
+    return f"<style>:root{{color-scheme:{theme['scheme']};{variables}}}</style>"
+
+
+# --------------------------------------------------
 # STYLING
 # --------------------------------------------------
 
@@ -44,107 +136,78 @@ CUSTOM_CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
 :root {
-    color-scheme: dark;
-
-    --bg: #0B1220;
-    --bg-soft: #0F1729;
-    --panel: #121B2E;
-    --panel-2: #172238;
-    --panel-3: #1C2A44;
-    --line: #202D45;
-    --line-strong: #2F4062;
-
-    --text: #D5DDEC;
-    --muted: #8793AE;
-    --ink: #F4F6FB;
-
-    --gold: #E6B96A;
-    --gold-deep: #C99A47;
-    --gold-soft: rgba(230, 185, 106, 0.12);
-    --gold-line: rgba(230, 185, 106, 0.35);
-    --teal: #3FD0AE;
-    --teal-soft: rgba(63, 208, 174, 0.12);
-    --indigo: #93A2FF;
-    --indigo-soft: rgba(147, 162, 255, 0.13);
-    --rose: #F0626F;
-    --rose-soft: rgba(240, 98, 111, 0.12);
-    --amber: #F2B24C;
-    --amber-soft: rgba(242, 178, 76, 0.12);
-    --track: #22314D;
-
     --radius: 16px;
-    --radius-sm: 11px;
-    --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.35);
-    --shadow: 0 1px 0 rgba(255, 255, 255, 0.035) inset, 0 10px 28px -16px rgba(0, 0, 0, 0.65);
+    --radius-sm: 10px;
     --ease: cubic-bezier(.22, .8, .3, 1);
-
     --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    --st-header-h: 3rem;     /* Streamlit header height */
+    --navbar-h: 3.25rem;     /* pill navbar height */
+    --section-gap: 2.6rem;   /* keep equal to .section-head margin-top */
 }
 
 /* ---------- Base ---------- */
-html, body, [class*="css"], .stApp {
+html, body, .stApp {
     font-family: var(--font-body);
     color: var(--text);
     -webkit-font-smoothing: antialiased;
 }
 
-html { scroll-behavior: smooth; }
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] { background-color: var(--bg); }
 
-::selection { background: rgba(230, 185, 106, 0.28); color: #fff; }
-
-.stApp {
-    background:
-        radial-gradient(900px 420px at 4% -10%, rgba(230, 185, 106, 0.07), transparent 65%),
-        radial-gradient(800px 420px at 100% 0%, rgba(147, 162, 255, 0.06), transparent 60%),
-        var(--bg);
-    background-attachment: fixed;
-}
-
-.stApp p, .stApp li, .stApp label, .stApp span,
-.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5,
-.stMarkdown, [data-testid="stMarkdownContainer"],
-[data-testid="stMetricLabel"], [data-testid="stMetricValue"] {
+.stApp p, .stApp li, .stApp label,
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6,
+.stApp td, .stApp th, .stMarkdown, [data-testid="stMarkdownContainer"] {
     color: var(--text);
 }
 
-[data-testid="stCaptionContainer"], .stApp small {
-    color: var(--muted) !important;
-}
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
+.stApp small { color: var(--muted) !important; }
 
-#MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"] {
+.stApp a { color: var(--accent-text); }
+
+#MainMenu, footer, [data-testid="stDecoration"],
+[data-testid="stToolbarActions"], [data-testid="stAppDeployButton"] {
     visibility: hidden;
 }
 
-/* Streamlit's fixed header is slimmed down (its toolbar is hidden above) and
-   given a soft backdrop so content scrolling underneath never shows through
-   behind the sticky navbar. The navbar sits directly below it. */
+/* The button that reopens a collapsed sidebar (and so the theme toggle)
+   must stay visible. */
+[data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"], [data-testid="stSidebarCollapseButton"] button {
+    visibility: visible !important;
+    color: var(--heading) !important;
+}
+[data-testid="stExpandSidebarButton"] *, [data-testid="stSidebarCollapsedControl"] *,
+[data-testid="collapsedControl"] *, [data-testid="stSidebarCollapseButton"] * {
+    color: var(--heading) !important;
+}
+
 header[data-testid="stHeader"] {
     height: var(--st-header-h);
     min-height: var(--st-header-h);
-    background: rgba(11, 18, 32, 0.88);
+    background: var(--header);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
 }
 
 .block-container {
     padding-top: calc(var(--st-header-h) + .5rem);
-    padding-bottom: 5rem;
-    max-width: 1200px;
+    padding-bottom: 4rem;
+    max-width: 1240px;
 }
 
-h1, h2, h3, h4, h5 {
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5 {
     font-family: var(--font-display);
     letter-spacing: -0.012em;
-    color: var(--ink);
+    color: var(--heading);
 }
-
-h3 { font-weight: 700; font-size: 1.2rem; }
-h4 { font-weight: 700; font-size: 1.02rem; }
+.stApp h3 { font-weight: 700; font-size: 1.18rem; }
+.stApp h4 { font-weight: 700; font-size: 1rem; }
 
 [data-testid="stMain"] h2 a, [data-testid="stMain"] h3 a, [data-testid="stMain"] h4 a { display: none; }
 
-hr {
+.stApp hr {
     border: none !important;
     height: 1px !important;
     background: var(--line) !important;
@@ -153,928 +216,816 @@ hr {
 
 .ic { flex: none; display: block; }
 
-/* ---------- Motion ---------- */
-@keyframes riseIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes pulseDot {
-    0%   { box-shadow: 0 0 0 0 rgba(63, 208, 174, .5); }
-    70%  { box-shadow: 0 0 0 6px rgba(63, 208, 174, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(63, 208, 174, 0); }
-}
-@keyframes growX {
-    from { transform: scaleX(0); }
-    to   { transform: scaleX(1); }
-}
-
-.page-head, .section-head, .card, .dash-card, .kpi-card, .risk-row, .stat, .ov-card,
-[data-testid="stExpander"], [data-testid="stMetric"], [data-testid="stAlert"] {
-    animation: riseIn .4s var(--ease) both;
-}
+@keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* ---------- Top bar ---------- */
-/* The breadcrumb / status bar now scrolls with the page; the pill navbar
-   (see "Sticky pill navbar" below) is the sticky element. */
-
 .topbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: .65rem 1.1rem;
-    margin-bottom: 1.6rem;
-    border-radius: 14px;
-    background: rgba(15, 23, 41, 0.82);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    gap: .6rem 1rem;
+    padding: .6rem 1.1rem;
+    margin-bottom: .9rem;
+    border-radius: var(--radius-sm);
+    background: var(--card);
     border: 1px solid var(--line);
-    box-shadow: 0 12px 30px -20px rgba(0, 0, 0, 0.8);
 }
-
-.topbar .crumbs {
-    display: flex;
-    align-items: center;
-    gap: .55rem;
-    font-size: .86rem;
-    color: var(--muted);
-}
+.topbar .crumbs { display: flex; align-items: center; gap: .55rem; font-size: .85rem; }
 .stApp .topbar .crumbs span { color: var(--muted); }
 .stApp .topbar .crumbs b { color: var(--line-strong); font-weight: 500; }
-.stApp .topbar .crumbs strong { color: var(--ink); font-weight: 600; }
-.topbar .crumbs .ic { color: var(--muted); }
-
-.topbar .status-row { display: flex; align-items: center; gap: 1.1rem; }
+.stApp .topbar .crumbs strong { color: var(--heading); font-weight: 600; }
+.topbar .crumbs .ic { color: var(--accent-text); }
+.topbar .status-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 
 .stApp .status-pill {
     display: inline-flex;
     align-items: center;
     gap: .45rem;
-    font-size: .68rem;
+    padding: .22rem .7rem;
+    border-radius: 999px;
+    background: var(--success-soft);
+    font-size: .73rem;
     font-weight: 600;
-    letter-spacing: .09em;
-    text-transform: uppercase;
-    color: var(--muted);
+    color: var(--success-text);
     white-space: nowrap;
 }
-.status-pill i {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--teal);
-    animation: pulseDot 2.4s infinite;
-}
-.status-pill.idle i { background: var(--amber); animation: none; }
+.status-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
 
 /* ---------- Page header ---------- */
-.page-head { margin: .2rem 0 1.8rem; scroll-margin-top: 90px; }
-
+.page-head {
+    position: relative;
+    overflow: hidden;
+    padding: 1.7rem 1.9rem;
+    margin: 0 0 1rem;
+    border-radius: var(--radius);
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    scroll-margin-top: 90px;
+}
+.page-head::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--accent);
+}
 .stApp .page-head .eyebrow {
     display: block;
-    font-size: .7rem;
+    font-size: .74rem;
     font-weight: 700;
-    letter-spacing: .14em;
+    letter-spacing: .1em;
     text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: .5rem;
+    color: var(--accent-text);
+    margin-bottom: .4rem;
 }
-
 .stApp .page-head h1 {
-    margin: 0 0 .55rem;
+    margin: 0 0 .4rem;
     padding: 0;
-    font-family: var(--font-display);
-    font-size: 2.35rem;
-    line-height: 1.12;
+    font-size: 2rem;
+    line-height: 1.18;
     font-weight: 800;
-    letter-spacing: -0.03em;
-    color: var(--ink) !important;
+    letter-spacing: -0.028em;
+    color: var(--heading);
 }
+.stApp .page-head h1 em { font-style: normal; color: var(--accent-text); }
+.stApp .page-head p { margin: 0; max-width: 680px; color: var(--muted); font-size: .98rem; line-height: 1.6; }
 
-.stApp .page-head h1 em {
-    font-style: normal;
-    color: var(--gold);
+/* ---------- Overview / KPI cards ---------- */
+.hero-health {
+    display: flex;
+    align-items: center;
+    gap: 1.8rem;
+    flex-wrap: wrap;
+    padding: 1.4rem 1.7rem;
+    margin-bottom: .9rem;
+    border-radius: var(--radius);
+    background: var(--card);
+    border: 1px solid var(--accent-line);
+    box-shadow: var(--shadow);
 }
-
-.stApp .page-head p {
-    margin: 0;
-    max-width: 640px;
-    color: var(--muted) !important;
-    font-size: 1rem;
-    line-height: 1.65;
+.ring {
+    flex: none;
+    width: 128px; height: 128px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: conic-gradient(var(--clr) calc(var(--pct) * 1%), var(--track) 0);
 }
+.ring-inner {
+    width: 102px; height: 102px;
+    border-radius: 50%;
+    background: var(--card);
+    display: grid; place-items: center;
+    text-align: center;
+}
+.stApp .ring-inner span {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--heading);
+    line-height: 1.1;
+    white-space: nowrap;
+}
+.hero-body { flex: 1; min-width: 220px; }
+.stApp .hero-body .hero-title {
+    display: flex; align-items: center; gap: .55rem;
+    font-size: .92rem; font-weight: 600; color: var(--muted);
+}
+.hero-body .hero-title .ic { color: var(--accent-text); }
+.stApp .hero-body .hero-value {
+    display: block;
+    margin: .2rem 0 .45rem;
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--heading);
+}
+.stApp .hero-body .hero-sub { display: block; font-size: .86rem; color: var(--muted); }
 
-/* ---------- Overview tiles ---------- */
 .ov-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: .9rem;
     margin-bottom: .6rem;
 }
-
 .ov-card {
-    padding: 1.15rem 1.2rem 1.05rem;
+    display: flex;
+    flex-direction: column;
+    padding: 1.1rem 1.15rem;
     border-radius: var(--radius);
-    background: var(--panel);
+    background: var(--card);
     border: 1px solid var(--line);
-    box-shadow: var(--shadow-sm);
-    transition: border-color .25s var(--ease), transform .25s var(--ease);
+    box-shadow: var(--shadow);
+    transition: border-color .2s var(--ease), transform .2s var(--ease);
 }
-.ov-card:hover { border-color: var(--line-strong); transform: translateY(-1px); }
-
+.ov-card:hover { border-color: var(--accent-line); transform: translateY(-2px); }
+.ov-card.wide { grid-column: span 2; }
+.ov-top { display: flex; align-items: center; gap: .65rem; }
 .ov-ico {
+    flex: none;
     width: 34px; height: 34px;
     border-radius: 10px;
     display: grid; place-items: center;
-    margin-bottom: 1.05rem;
-    color: var(--indigo);
-    background: var(--indigo-soft);
-    border: 1px solid rgba(147, 162, 255, 0.18);
+    color: var(--accent-text);
+    background: var(--accent-soft);
 }
-.ov-card.gold  .ov-ico { color: var(--gold);  background: var(--gold-soft);  border-color: var(--gold-line); }
-.ov-card.teal  .ov-ico { color: var(--teal);  background: var(--teal-soft);  border-color: rgba(63, 208, 174, 0.25); }
-.ov-card.rose  .ov-ico { color: var(--rose);  background: var(--rose-soft);  border-color: rgba(240, 98, 111, 0.28); }
-.ov-card.amber .ov-ico { color: var(--amber); background: var(--amber-soft); border-color: rgba(242, 178, 76, 0.28); }
-
-.stApp .ov-label { display: block; font-size: .8rem; color: var(--muted); font-weight: 500; }
+.ov-card.teal  .ov-ico { color: var(--success-text); background: var(--success-soft); }
+.ov-card.rose  .ov-ico { color: var(--error-text);   background: var(--error-soft); }
+.ov-card.amber .ov-ico { color: var(--warning-text); background: var(--warning-soft); }
+.stApp .ov-label { font-size: .84rem; color: var(--muted); font-weight: 600; line-height: 1.3; }
 .stApp .ov-value {
-    display: block;
-    margin: .2rem 0 .25rem;
+    margin: .75rem 0 .15rem;
     font-family: var(--font-display);
-    font-size: 1.95rem;
+    font-size: 1.9rem;
     font-weight: 700;
     line-height: 1.1;
-    color: var(--ink);
+    color: var(--heading);
 }
-.stApp .ov-sub { display: block; font-size: .74rem; color: var(--muted); opacity: .85; }
+.stApp .ov-sub { font-size: .76rem; color: var(--muted); }
 
 /* ---------- Section headings ---------- */
 .section-head {
     display: flex;
     align-items: center;
-    gap: .95rem;
-    margin: 3rem 0 1.2rem;
-    padding-bottom: 1rem;
+    gap: .9rem;
+    margin: var(--section-gap) 0 1.1rem;
+    padding-bottom: .9rem;
     border-bottom: 1px solid var(--line);
     scroll-margin-top: 90px;
 }
-
 .section-head .icon {
-    width: 44px;
-    height: 44px;
+    width: 44px; height: 44px;
     flex: none;
     border-radius: 12px;
-    display: grid;
-    place-items: center;
-    font-size: 1.15rem;
-    color: var(--gold);
-    background: var(--gold-soft);
-    border: 1px solid var(--gold-line);
+    display: grid; place-items: center;
+    color: var(--on-accent);
+    background: var(--nav-active-bg);
 }
-
-.stApp .section-head h2 {
-    margin: 0;
-    padding: 0;
-    font-family: var(--font-display);
-    font-size: 1.4rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-}
-
-.stApp .section-head span.sub {
-    display: block;
-    color: var(--muted);
-    font-size: .88rem;
-    margin-top: .18rem;
-}
+.section-head .icon { color: var(--nav-active-text); }
+.stApp .section-head h2 { margin: 0; padding: 0; font-size: 1.35rem; font-weight: 700; color: var(--heading); }
+.stApp .section-head span.sub { display: block; color: var(--muted); font-size: .86rem; margin-top: .12rem; }
 
 /* ---------- Cards ---------- */
 .card {
-    background: var(--panel);
+    background: var(--card);
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    padding: 1.15rem 1.35rem;
+    padding: 1.1rem 1.25rem;
     margin-bottom: 1rem;
-    box-shadow: var(--shadow-sm);
-    transition: border-color .25s var(--ease);
+    box-shadow: var(--shadow);
 }
-.card:hover { border-color: var(--line-strong); }
-
-.stApp .card h4 {
-    margin: 0 0 .65rem;
-    padding: 0;
-    font-size: .95rem;
-    font-weight: 700;
-    color: var(--ink);
-}
-
-.card ul { margin: 0; padding-left: 1.1rem; color: var(--text); }
-.card li { margin-bottom: .42rem; line-height: 1.6; color: var(--text); }
-.card li::marker { color: var(--gold); }
-.card .empty {
-    color: var(--muted);
-    font-style: normal;
-    margin: 0;
-    padding: 1rem;
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: .75rem; }
+.card-title { display: flex; align-items: center; gap: .65rem; min-width: 0; }
+.card-title .ov-ico { width: 32px; height: 32px; color: var(--accent-text); background: var(--accent-soft); }
+.stApp .card h4 { margin: 0; padding: 0; font-size: .98rem; font-weight: 700; color: var(--heading); }
+.stApp .card .card-sub { display: block; font-size: .76rem; color: var(--muted); }
+.stApp .count {
+    flex: none;
+    min-width: 1.9rem;
+    padding: .1rem .55rem;
+    border-radius: 999px;
     text-align: center;
-    border: 1px dashed var(--line-strong);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.015);
-    font-size: .9rem;
+    font-size: .76rem;
+    font-weight: 700;
+    color: var(--accent-text);
+    background: var(--accent-soft);
 }
-.card p { margin: 0; line-height: 1.65; color: var(--text); }
+.card ul.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.card ul.rows li {
+    margin: 0;
+    padding: .65rem .85rem;
+    border-radius: var(--radius-sm);
+    background: var(--card-2);
+    border-left: 3px solid var(--accent);
+    font-size: .9rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+.stApp .card p.empty, .stApp p.empty {
+    margin: 0;
+    padding: .9rem;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-sm);
+    font-size: .88rem;
+}
+.stApp .card p { margin: 0; line-height: 1.65; }
+.card.result { border-left: 4px solid var(--accent); }
 
-.card.result { border-left: 3px solid var(--gold); }
+.card.blockers  { border-top: 3px solid var(--error); }
+.card.decisions { border-top: 3px solid var(--warning); }
+.card.actions   { border-top: 3px solid var(--success); }
+.card.blockers  ul.rows li { border-left-color: var(--error); }
+.card.decisions ul.rows li { border-left-color: var(--warning); }
+.card.actions   ul.rows li { border-left-color: var(--success); }
+.card.blockers  .ov-ico, .card.blockers  .count { color: var(--error-text);   background: var(--error-soft); }
+.card.decisions .ov-ico, .card.decisions .count { color: var(--warning-text); background: var(--warning-soft); }
+.card.actions   .ov-ico, .card.actions   .count { color: var(--success-text); background: var(--success-soft); }
 
-.card.risk { border-left: 3px solid var(--rose); }
-.card.risk .rtype { font-weight: 700; color: #FF8A95; margin-bottom: .45rem; }
+/* ---------- Group headings and item cards ---------- */
+.group-head {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    margin: .6rem 0 .75rem;
+}
+.group-head .ov-ico { color: var(--accent-text); background: var(--accent-soft); }
+.stApp .group-head .group-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; color: var(--heading); }
+.group-head.blockers  .ov-ico, .group-head.blockers  .count { color: var(--error-text);   background: var(--error-soft); }
+.group-head.decisions .ov-ico, .group-head.decisions .count { color: var(--warning-text); background: var(--warning-soft); }
+.group-head.actions   .ov-ico, .group-head.actions   .count { color: var(--success-text); background: var(--success-soft); }
 
-.card.blockers  { border-top: 3px solid var(--rose); }
-.card.decisions { border-top: 3px solid var(--amber); }
-.card.actions   { border-top: 3px solid var(--teal); }
-.card.blockers li::marker  { color: var(--rose); }
-.card.decisions li::marker { color: var(--amber); }
-.card.actions li::marker   { color: var(--teal); }
+.item-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: .8rem;
+    margin-bottom: 1.2rem;
+}
+.item-card {
+    --tone: var(--accent);
+    --tone-text: var(--accent-text);
+    --tone-soft: var(--accent-soft);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--tone);
+    border-radius: var(--radius-sm);
+    padding: .9rem 1.05rem;
+    box-shadow: var(--shadow);
+    min-width: 0;
+}
+.item-card.blockers  { --tone: var(--error);   --tone-text: var(--error-text);   --tone-soft: var(--error-soft); }
+.item-card.decisions { --tone: var(--warning); --tone-text: var(--warning-text); --tone-soft: var(--warning-soft); }
+.item-card.actions   { --tone: var(--success); --tone-text: var(--success-text); --tone-soft: var(--success-soft); }
+.item-card.p-high    { --tone: var(--error);   --tone-text: var(--error-text);   --tone-soft: var(--error-soft); }
+.item-card.p-medium  { --tone: var(--warning); --tone-text: var(--warning-text); --tone-soft: var(--warning-soft); }
+.item-card.p-low     { --tone: var(--success); --tone-text: var(--success-text); --tone-soft: var(--success-soft); }
+
+.item-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; margin-bottom: .45rem; }
+.stApp .item-id {
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--tone-text);
+}
+.stApp .badge {
+    display: inline-block;
+    padding: .14rem .6rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--tone-text);
+    background: var(--tone-soft);
+}
+.stApp .item-title { display: block; font-family: var(--font-display); font-weight: 700; font-size: .98rem; color: var(--heading); margin-bottom: .45rem; }
+.item-body { font-size: .9rem; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+.field { margin-top: .65rem; }
+.stApp .field-label {
+    display: block;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .15rem;
+}
+.field-value { font-size: .9rem; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+.field.evidence .field-value { padding: .6rem .8rem; border-radius: 8px; background: var(--card-2); }
+.meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0 .8rem;
+}
 
 /* ---------- Pills ---------- */
 .stApp .pill {
     display: inline-block;
-    font-size: .72rem;
+    font-size: .73rem;
     font-weight: 600;
-    padding: .2rem .65rem;
-    margin: .5rem .35rem 0 0;
+    padding: .18rem .65rem;
+    margin: .55rem .35rem 0 0;
     border-radius: 999px;
-    color: var(--gold);
-    background: var(--gold-soft);
-    border: 1px solid var(--gold-line);
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
 }
-
 .stApp .pill.source {
-    color: var(--teal);
-    background: var(--teal-soft);
-    border-color: rgba(63, 208, 174, 0.3);
+    color: var(--muted);
+    background: var(--card-2);
+    border-color: var(--line-strong);
 }
 
 /* ---------- Stat tiles ---------- */
 .stat {
-    position: relative;
     display: flex;
     flex-direction: column;
-    padding: .95rem 1.1rem;
-    border-radius: 14px;
-    background: var(--panel);
+    padding: .85rem 1.05rem;
+    margin-bottom: .5rem;
+    border-radius: var(--radius-sm);
+    background: var(--card);
     border: 1px solid var(--line);
-    box-shadow: var(--shadow-sm);
-    overflow: hidden;
+    box-shadow: var(--shadow);
 }
+.stat .value { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; line-height: 1.15; color: var(--heading); }
+.stat .label { margin-top: .15rem; font-size: .78rem; font-weight: 500; color: var(--muted); }
 
-.stat::before {
-    content: "";
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 3px;
-    background: var(--gold);
+/* ---------- Document ingestion ---------- */
+.upload-help {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .7rem 1.2rem;
+    padding: .9rem 1.15rem;
+    margin-bottom: .2rem;
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    border: 1px solid var(--line);
 }
-
-.stat .value {
-    font-family: var(--font-display);
-    font-size: 1.8rem;
+.upload-help .txt { display: flex; align-items: center; gap: .75rem; }
+.upload-help .ov-ico { color: var(--accent-text); background: var(--accent-soft); }
+.stApp .upload-help strong { display: block; font-size: .92rem; color: var(--heading); }
+.stApp .upload-help small { display: block; font-size: .8rem; }
+.formats { display: flex; gap: .4rem; flex-wrap: wrap; }
+.stApp .formats span {
+    padding: .2rem .65rem;
+    border-radius: 7px;
+    font-size: .72rem;
     font-weight: 700;
-    line-height: 1.1;
-    color: var(--ink);
+    color: var(--accent-text);
+    background: var(--accent-soft);
 }
 
-.stat .label {
-    margin-top: .25rem;
-    font-size: .78rem;
-    font-weight: 500;
-    color: var(--muted);
+.doc-card {
+    display: flex;
+    align-items: flex-start;
+    gap: .8rem;
+    padding: .9rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    min-width: 0;
 }
+.doc-card .ov-ico { color: var(--accent-text); background: var(--accent-soft); }
+.doc-info { flex: 1; min-width: 0; }
+.stApp .doc-name { display: block; font-weight: 700; font-size: .9rem; color: var(--heading); overflow-wrap: anywhere; }
+.stApp .doc-meta { display: block; font-size: .76rem; color: var(--muted); margin: .15rem 0 .4rem; }
+.stApp .badge.ok { color: var(--success-text); background: var(--success-soft); }
+
+.file-head { display: flex; align-items: center; gap: .7rem; margin: 1rem 0 .4rem; }
+.file-head .ov-ico { color: var(--accent-text); background: var(--accent-soft); }
+.stApp .file-head span.name { font-family: var(--font-display); font-weight: 700; color: var(--heading); overflow-wrap: anywhere; }
 
 /* ---------- Sidebar ---------- */
 section[data-testid="stSidebar"] {
-    background: #0A101D;
+    background: var(--sidebar);
     border-right: 1px solid var(--line);
 }
+section[data-testid="stSidebar"] > div { background: var(--sidebar); }
+section[data-testid="stSidebar"] :is(p, span, label, li, h1, h2, h3, h4, h5) { color: var(--text); }
 
-section[data-testid="stSidebar"] > div { padding-top: .6rem; }
-
-section[data-testid="stSidebar"] :is(p, span, label, li, h1, h2, h3, h4, h5) {
-    color: var(--text);
-}
-
-section[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
-section[data-testid="stSidebar"] small {
-    color: var(--muted) !important;
-}
-
-section[data-testid="stSidebar"] hr { margin: 1rem 0 !important; }
-
-.side-brand {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-    padding: .2rem .2rem .3rem;
-}
+.side-brand { display: flex; align-items: center; gap: .75rem; padding: .1rem .2rem .4rem; }
 .side-brand .mark {
-    width: 40px; height: 40px;
+    width: 42px; height: 42px;
     flex: none;
-    border-radius: 11px;
+    border-radius: 12px;
     display: grid; place-items: center;
-    color: var(--gold);
-    background: var(--panel-2);
-    border: 1px solid var(--line-strong);
+    color: var(--nav-active-text);
+    background: var(--nav-active-bg);
 }
-.stApp .side-brand .name { font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--ink); line-height: 1.2; display: block; }
-.stApp .side-brand .tag { font-size: .6rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: .2rem; display: block; }
+.stApp .side-brand .name { display: block; font-family: var(--font-display); font-weight: 800; font-size: 1rem; line-height: 1.2; color: var(--heading); }
+.stApp .side-brand .tag { display: block; margin-top: .2rem; font-size: .7rem; font-weight: 500; color: var(--muted); }
 
-.side-label {
-    font-size: .66rem;
+.stApp .side-label {
+    font-size: .68rem;
     font-weight: 700;
-    letter-spacing: .14em;
+    letter-spacing: .1em;
     text-transform: uppercase;
     color: var(--muted);
-    margin: .3rem 0 .55rem .3rem;
+    margin: .3rem 0 .45rem .3rem;
 }
-
-.nav { display: flex; flex-direction: column; gap: .15rem; margin-bottom: 1.2rem; }
-
+.nav { display: flex; flex-direction: column; gap: .12rem; margin-bottom: 1rem; }
 .stApp .nav a {
     display: flex;
     align-items: center;
-    gap: .75rem;
-    padding: .55rem .7rem;
-    border-radius: 10px;
-    font-size: .88rem;
+    gap: .7rem;
+    padding: .52rem .7rem;
+    border-radius: var(--radius-sm);
+    font-size: .87rem;
     font-weight: 500;
-    color: var(--muted);
+    color: var(--heading);
     text-decoration: none;
-    border: 1px solid transparent;
-    transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+    transition: background .15s var(--ease);
 }
-.stApp .nav a .ic { color: var(--muted); transition: color .2s var(--ease); }
-.stApp .nav a:hover {
-    background: var(--panel-2);
-    color: var(--ink);
-    border-color: var(--line);
-}
-.stApp .nav a:hover .ic { color: var(--gold); }
+.stApp .nav a span { color: inherit; }
+.stApp .nav a .ic { color: var(--muted); }
+.stApp .nav a:hover { background: var(--accent-soft); text-decoration: none; }
+.stApp .nav a:hover .ic { color: var(--accent-text); }
 
-.steps { display: flex; flex-direction: column; gap: .4rem; }
-
+.steps { display: flex; flex-direction: column; gap: .35rem; }
 .step {
     display: flex;
     align-items: center;
-    gap: .7rem;
-    padding: .5rem .7rem;
-    border-radius: 10px;
-    font-size: .84rem;
+    gap: .65rem;
+    padding: .45rem .65rem;
+    border-radius: var(--radius-sm);
+    font-size: .82rem;
     font-weight: 500;
     color: var(--muted);
-    background: transparent;
     border: 1px solid var(--line);
 }
-
 .step .tick {
-    width: 20px; height: 20px; flex: none;
+    width: 19px; height: 19px; flex: none;
     border-radius: 50%;
     display: grid; place-items: center;
     font-size: .65rem; font-weight: 700;
-    color: var(--muted);
     background: var(--track);
 }
-
-.step.done { color: var(--ink); background: var(--panel-2); }
-.step.done .tick { color: #0B1220; background: var(--teal); }
+.step.done { color: var(--heading); background: var(--success-soft); border-color: transparent; }
+.stApp .step.done .tick { color: var(--sidebar); background: var(--success); }
 
 .side-status {
     display: flex;
     align-items: center;
-    gap: .7rem;
-    margin-top: 1.1rem;
-    padding: .7rem .9rem;
-    border-radius: 12px;
-    background: var(--panel);
+    gap: .65rem;
+    margin-top: .9rem;
+    padding: .65rem .85rem;
+    border-radius: var(--radius-sm);
+    background: var(--card);
     border: 1px solid var(--line-strong);
-    font-size: .85rem;
-    color: var(--text);
+    font-size: .83rem;
 }
 .side-status .ic { color: var(--muted); }
 .side-status .grow { flex: 1; }
-.side-status i {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--teal);
-    animation: pulseDot 2.4s infinite;
-}
+.side-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+.side-foot { margin-top: .75rem; padding-left: .3rem; font-size: .72rem; color: var(--muted); display: flex; align-items: center; gap: .5rem; }
 
-.stApp .side-foot {
-    margin-top: .9rem;
-    padding-left: .3rem;
-    font-size: .72rem;
-    color: var(--muted);
-    display: flex; align-items: center; gap: .5rem;
+/* ---------- Theme toggle ---------- */
+section[data-testid="stSidebar"] .st-key-ui_dark_mode {
+    padding: .55rem .75rem;
+    border-radius: var(--radius-sm);
+    background: var(--card-2);
+    border: 1px solid var(--line-strong);
 }
+.st-key-ui_dark_mode p { font-weight: 600; font-size: .87rem; }
+/* switch track when off, so it stays visible on both themes */
+.stApp [data-testid="stCheckbox"] label > div:first-of-type { background-color: var(--line-strong); }
+.stApp [data-testid="stCheckbox"] label:has(input:checked) > div:first-of-type { background-color: var(--accent); }
 
 /* ---------- File uploader ---------- */
-[data-testid="stFileUploader"] section {
-    background: rgba(255, 255, 255, 0.018);
-    border: 1.5px dashed var(--line-strong);
+[data-testid="stFileUploader"] section,
+[data-testid="stFileUploaderDropzone"] {
+    background: var(--card);
+    border: 2px dashed var(--accent-line);
     border-radius: var(--radius);
-    padding: 1.5rem;
-    transition: border-color .25s var(--ease), background .25s var(--ease);
+    padding: 1.6rem;
+    transition: border-color .2s var(--ease), background .2s var(--ease);
 }
-
-[data-testid="stFileUploader"] section:hover {
-    border-color: var(--gold);
-    background: var(--gold-soft);
-}
-
-[data-testid="stFileUploader"] section span,
-[data-testid="stFileUploader"] section small,
-[data-testid="stFileUploader"] section div { color: var(--muted); }
-
+[data-testid="stFileUploader"] section:hover { border-color: var(--accent); background: var(--card-2); }
+[data-testid="stFileUploader"] span,
+[data-testid="stFileUploader"] small,
+[data-testid="stFileUploader"] div { color: var(--muted); }
+[data-testid="stFileUploader"] svg { color: var(--accent-text); }
 [data-testid="stFileUploader"] section button {
-    background: var(--panel-2);
-    color: var(--ink);
+    background: var(--card-2);
+    color: var(--heading);
     border: 1px solid var(--line-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     font-weight: 600;
 }
-[data-testid="stFileUploader"] section button:hover { border-color: var(--gold); color: var(--gold); }
-
-[data-testid="stFileUploaderFile"] {
-    background: var(--panel);
+[data-testid="stFileUploader"] section button * { color: var(--heading); }
+[data-testid="stFileUploaderFile"], [data-testid="stFileChip"] {
+    background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: .2rem .5rem;
+    border-radius: var(--radius-sm);
+    padding: .3rem .6rem;
 }
+[data-testid="stFileUploaderFileName"], [data-testid="stFileChipName"] { color: var(--text) !important; }
 
 /* ---------- Inputs ---------- */
-.stTextInput input {
-    background: var(--panel) !important;
-    border: 1px solid var(--line-strong) !important;
-    border-radius: 12px !important;
-    color: var(--text) !important;
-    padding: .8rem 1rem !important;
-    transition: border-color .2s, box-shadow .2s;
-}
+[data-testid="stWidgetLabel"] p { font-weight: 600; font-size: .86rem; color: var(--heading); }
+.stApp input, .stApp textarea { color: var(--text) !important; caret-color: var(--accent); }
+.stApp input::placeholder, .stApp textarea::placeholder { color: var(--muted) !important; opacity: 1 !important; }
+div[data-baseweb="input"], div[data-baseweb="base-input"] { background: var(--card) !important; border-color: var(--line-strong); }
 
-.stTextInput input::placeholder { color: var(--muted) !important; opacity: 1 !important; }
-
-.stTextInput input:focus {
-    border-color: var(--gold) !important;
-    box-shadow: 0 0 0 3px rgba(230, 185, 106, 0.18) !important;
-}
-
-.stTextInput label p, .stSelectbox label p, .stFileUploader label p {
-    font-weight: 600;
-    font-size: .86rem;
-    color: var(--ink);
-}
-
-div[data-baseweb="select"] > div {
-    background: var(--panel);
-    border-color: var(--line-strong);
-    border-radius: 12px;
+div[data-baseweb="select"] > div, [data-testid="stSelectbox"] [role="group"] {
+    background: var(--card) !important;
+    border-color: var(--line-strong) !important;
+    border-radius: var(--radius-sm);
     color: var(--text);
-    min-height: 46px;
-    transition: border-color .2s, box-shadow .2s;
+    min-height: 44px;
 }
-
-div[data-baseweb="select"] > div:hover { border-color: var(--gold-deep); }
-div[data-baseweb="select"] > div:focus-within {
-    border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(230, 185, 106, 0.18);
-}
-
-div[data-baseweb="select"] span,
-div[data-baseweb="select"] input { color: var(--text) !important; }
+div[data-baseweb="select"] > div:hover, div[data-baseweb="select"] > div:focus-within { border-color: var(--accent) !important; }
+div[data-baseweb="select"] * { color: var(--text); }
 div[data-baseweb="select"] svg { fill: var(--muted); }
 
-div[data-baseweb="popover"] > div {
-    border-radius: 12px;
-    border: 1px solid var(--line-strong);
-    box-shadow: 0 22px 44px -18px rgba(0, 0, 0, 0.8);
-    overflow: hidden;
-    background: var(--panel-2);
+div[data-baseweb="popover"] > div, div[data-baseweb="popover"] ul,
+[data-testid="stSelectboxVirtualDropdown"], [role="listbox"] {
+    background: var(--card) !important;
+    color: var(--text);
 }
-div[data-baseweb="popover"] ul { background: var(--panel-2); padding: .3rem; }
-div[data-baseweb="popover"] li { border-radius: 8px; color: var(--text); transition: background .15s; }
-div[data-baseweb="popover"] li:hover,
-div[data-baseweb="popover"] li[aria-selected="true"] { background: var(--panel-3); }
+div[data-baseweb="popover"] > div { border: 1px solid var(--line-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow); }
+div[data-baseweb="popover"] li, [role="option"] { color: var(--text) !important; background: transparent; }
+div[data-baseweb="popover"] li *, [role="option"] * { color: var(--text) !important; }
+div[data-baseweb="popover"] li:hover, [role="option"]:hover,
+[role="option"][aria-selected="true"], [role="option"][data-focused="true"] { background: var(--card-2) !important; }
 
 /* ---------- Buttons ---------- */
-.stButton > button,
-.stDownloadButton > button {
-    border-radius: 11px;
+.stButton > button, .stDownloadButton > button {
+    border-radius: var(--radius-sm);
     border: 1px solid var(--line-strong);
-    background: var(--panel-2);
-    color: var(--ink);
+    background: var(--card);
+    color: var(--heading);
     font-weight: 600;
     padding: .55rem 1.3rem;
-    box-shadow: var(--shadow-sm);
-    transition: transform .2s var(--ease), border-color .2s, background .2s, box-shadow .2s;
+    transition: transform .15s var(--ease), border-color .15s, filter .15s;
 }
-
-.stButton > button:hover,
-.stDownloadButton > button:hover {
-    border-color: var(--gold);
-    background: var(--panel-3);
+.stButton > button p, .stDownloadButton > button p { color: var(--heading); }
+.stButton > button:hover, .stDownloadButton > button:hover {
+    border-color: var(--accent);
+    color: var(--heading);
     transform: translateY(-1px);
 }
-
-.stButton > button:active, .stDownloadButton > button:active { transform: translateY(0) scale(.985); }
-
-.stButton > button:hover p,
-.stDownloadButton > button:hover p { color: var(--gold); }
-
 .stButton > button:focus-visible, .stDownloadButton > button:focus-visible {
-    outline: 3px solid rgba(230, 185, 106, .35);
+    outline: 3px solid var(--accent-line);
     outline-offset: 2px;
 }
-
-.stButton > button[kind="primary"],
-.stButton > button[data-testid="stBaseButton-primary"] {
-    background: linear-gradient(180deg, #EBC67D 0%, #D7A653 100%);
-    border: 1px solid #F0CF8F;
-    color: #1B1406;
-    box-shadow: 0 10px 22px -12px rgba(230, 185, 106, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+.stApp .stButton > button[kind="primary"],
+.stApp .stButton > button[data-testid="stBaseButton-primary"] {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: var(--on-accent);
 }
-
-.stButton > button[kind="primary"] p,
-.stButton > button[data-testid="stBaseButton-primary"] p { color: #1B1406; font-weight: 700; }
-
-.stButton > button[kind="primary"]:hover,
-.stButton > button[data-testid="stBaseButton-primary"]:hover {
-    filter: brightness(1.06);
-    background: linear-gradient(180deg, #EBC67D 0%, #D7A653 100%);
-    border-color: #F5D99D;
-}
-
-.stButton > button[kind="primary"]:hover p,
-.stButton > button[data-testid="stBaseButton-primary"]:hover p { color: #1B1406; }
+.stApp .stButton > button[kind="primary"] p,
+.stApp .stButton > button[data-testid="stBaseButton-primary"] p { color: var(--on-accent); font-weight: 700; }
+.stApp .stButton > button[kind="primary"]:hover { filter: brightness(1.08); color: var(--on-accent); }
 
 /* ---------- Tabs ---------- */
-.stTabs [data-baseweb="tab-list"] {
+.stTabs [data-baseweb="tab-list"], .stTabs [role="tablist"] {
     gap: .25rem;
-    background: var(--panel);
+    background: var(--card);
     padding: .3rem;
-    border-radius: 13px;
+    border-radius: 12px;
     border: 1px solid var(--line);
     width: fit-content;
     max-width: 100%;
     overflow-x: auto;
 }
-
-.stTabs [data-baseweb="tab"] {
+.stTabs [data-baseweb="tab"], .stTabs [role="tab"] {
+    height: auto;
     border-radius: 9px;
     padding: .5rem 1.05rem;
-    color: var(--muted);
     font-weight: 600;
     font-size: .88rem;
-    transition: background .2s, color .2s;
 }
+.stTabs [role="tab"] p { color: var(--muted); font-weight: 600; }
+.stTabs [role="tab"]:hover { background: var(--accent-soft); }
+.stTabs [role="tab"][aria-selected="true"] { background: var(--nav-active-bg) !important; }
+.stTabs [role="tab"][aria-selected="true"] p { color: var(--nav-active-text) !important; }
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none; }
+.stTabs [data-baseweb="tab-panel"], .stTabs [role="tabpanel"] { padding-top: 1.2rem; }
 
-.stTabs [data-baseweb="tab"]:hover { background: var(--panel-2); color: var(--ink); }
-
-.stTabs [aria-selected="true"] {
-    background: var(--gold-soft) !important;
-    box-shadow: inset 0 0 0 1px var(--gold-line);
+/* ---------- Alerts ---------- */
+[data-testid="stAlert"] > div, [data-testid="stAlertContainer"] {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius-sm);
 }
+[data-testid="stAlert"] p, [data-testid="stAlert"] svg { color: var(--accent-text) !important; }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) { background: var(--success-soft); border-color: var(--success); }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) { background: var(--warning-soft); border-color: var(--warning); }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"])   { background: var(--error-soft);   border-color: var(--error); }
+[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) :is(p, svg) { color: var(--success-text) !important; }
+[data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) :is(p, svg) { color: var(--warning-text) !important; }
+[data-testid="stAlert"]:has([data-testid="stAlertContentError"]) :is(p, svg)   { color: var(--error-text) !important; }
 
-.stTabs [aria-selected="true"],
-.stTabs [aria-selected="true"] p { color: var(--gold) !important; }
-
-.stTabs [data-baseweb="tab-highlight"],
-.stTabs [data-baseweb="tab-border"] { display: none; }
-
-.stTabs [data-baseweb="tab-panel"] { padding-top: 1.4rem; }
-
-/* ---------- Alerts, expanders, metrics, chat ---------- */
-[data-testid="stAlert"] {
-    border-radius: 12px;
+/* ---------- Expanders, text blocks, code, tables ---------- */
+[data-testid="stExpander"] details {
+    background: var(--card);
     border: 1px solid var(--line);
-}
-
-[data-testid="stExpander"] {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    box-shadow: var(--shadow-sm);
+    border-radius: var(--radius-sm);
     overflow: hidden;
 }
+[data-testid="stExpander"] summary { background: var(--card); }
+[data-testid="stExpander"] summary:hover { background: var(--card-2); }
+[data-testid="stExpander"] summary :is(span, p, svg) { color: var(--heading) !important; font-weight: 600; }
 
-[data-testid="stExpander"] details { border: none; }
-
-[data-testid="stExpander"] summary,
-[data-testid="stExpander"] summary span,
-[data-testid="stExpander"] summary p { color: var(--ink); font-weight: 600; }
-
-[data-testid="stExpander"] summary:hover { background: var(--panel-2); }
-
-[data-testid="stExpander"] pre,
-[data-testid="stText"] { background: var(--bg-soft); color: var(--text); border-radius: 10px; }
-
-[data-testid="stMetric"] {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 1rem 1.2rem;
-    box-shadow: var(--shadow-sm);
+[data-testid="stText"], .stApp pre {
+    background: var(--card-2) !important;
+    color: var(--text) !important;
+    border-radius: 8px;
+    padding: .7rem .85rem;
 }
+[data-testid="stText"] * { color: var(--text) !important; white-space: pre-wrap; overflow-wrap: anywhere; }
+.stApp pre code, .stApp pre span { color: var(--text) !important; background: transparent !important; }
+.stApp :not(pre) > code { background: var(--card-2); color: var(--accent-text); }
+.stApp table { border-color: var(--line); }
+.stApp th, .stApp td { border-color: var(--line) !important; }
+[data-testid="stSpinner"] * { color: var(--muted); }
+[data-testid="stTooltipContent"] { background: var(--card-2); color: var(--text); }
 
-[data-testid="stMetricValue"] { color: var(--ink); font-family: var(--font-display); }
-
-div[data-testid="stProgress"] > div > div { background: var(--track); }
-div[data-testid="stProgress"] > div > div > div > div {
-    background: linear-gradient(90deg, var(--gold-deep), var(--gold));
-    border-radius: 999px;
-}
-
+/* ---------- Chat ---------- */
 [data-testid="stChatMessage"] {
-    background: var(--panel);
+    background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 16px;
-    box-shadow: var(--shadow-sm);
-    padding: 1rem 1.2rem;
+    border-radius: var(--radius);
+    padding: .95rem 1.1rem;
 }
-
-[data-testid="stBottom"] > div { background: transparent; }
-
-div[data-testid="stChatInput"] {
-    background: var(--panel);
-    border-radius: 16px;
+[data-testid="stBottom"], [data-testid="stBottom"] > div, [data-testid="stBottomBlockContainer"] { background: var(--bg); }
+[data-testid="stChatInput"] > div {
+    background: var(--card);
     border: 1px solid var(--line-strong);
-    box-shadow: var(--shadow);
+    border-radius: var(--radius);
 }
+[data-testid="stChatInput"] > div:focus-within { border-color: var(--accent); }
+[data-testid="stChatInput"] div[data-baseweb], [data-testid="stChatInput"] textarea { background: transparent !important; }
+[data-testid="stChatInput"] textarea { -webkit-text-fill-color: var(--text); }
+[data-testid="stChatInput"] textarea::placeholder { -webkit-text-fill-color: var(--muted); }
+[data-testid="stChatInput"] button { color: var(--accent-text); }
 
-div[data-testid="stChatInput"]:focus-within { border-color: var(--gold); }
-
-div[data-testid="stChatInput"] textarea {
-    color: var(--text) !important;
-    -webkit-text-fill-color: var(--text) !important;
-    caret-color: var(--gold) !important;
-    background-color: var(--panel) !important;
+/* ---------- Project health ---------- */
+.status-badge {
+    display: inline-block;
+    padding: .25rem .85rem;
+    border-radius: 999px;
+    border: 1px solid var(--clr);
+    background: var(--card-2);
+    font-size: .86rem;
+    font-weight: 700;
 }
+.status-dot { display: inline-block; width: 8px; height: 8px; margin-right: .45rem; border-radius: 50%; background: var(--clr); }
 
-div[data-testid="stChatInput"] textarea::placeholder {
-    color: var(--muted) !important;
-    -webkit-text-fill-color: var(--muted) !important;
-    opacity: 1 !important;
+.dim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: .8rem;
+    margin-bottom: 1rem;
 }
-
-div[data-testid="stChatInput"] textarea:focus {
-    color: var(--text) !important;
-    -webkit-text-fill-color: var(--text) !important;
-}
+.dim-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .9rem 1rem; box-shadow: var(--shadow); }
+.stApp .dim-card .dim-name { display: block; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.stApp .dim-card .dim-value { display: block; margin: .2rem 0 .55rem; font-family: var(--font-display); font-size: 1.45rem; font-weight: 700; color: var(--heading); }
+.stApp .dim-card .dim-basis { display: block; margin-top: .5rem; font-size: .76rem; line-height: 1.5; color: var(--muted); }
+.dim-track { height: 8px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.dim-fill { height: 100%; border-radius: 999px; transform-origin: left center; animation: growX .8s var(--ease) both; }
 
 /* ---------- Insights dashboard ---------- */
 .dash-card {
-    background: var(--panel);
+    background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 18px;
+    border-radius: var(--radius);
     padding: 1.35rem 1.5rem;
     box-shadow: var(--shadow);
     margin-bottom: 1rem;
 }
-
-.gauge-card { text-align: center; }
-
-.gauge {
-    width: 160px; height: 160px;
-    margin: .2rem auto .8rem;
-    border-radius: 50%;
-    background: conic-gradient(var(--clr) calc(var(--pct) * 1%), var(--track) 0);
-    display: grid; place-items: center;
-}
-
-.gauge-inner {
-    width: 122px; height: 122px;
-    border-radius: 50%;
-    background: var(--panel);
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.gauge-inner .gv { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; line-height: 1; color: var(--ink); }
-.gauge-inner small { color: var(--muted); font-size: .75rem; margin-top: .2rem; }
-.gauge-status { font-weight: 700; font-size: 1.1rem; }
-.gauge-label { color: var(--muted); font-size: .85rem; }
-
-.dim { margin-bottom: .9rem; }
-.dim-top { display: flex; justify-content: space-between; font-size: .9rem; margin-bottom: .3rem; color: var(--text); }
-
-.dim-track {
-    height: 8px;
-    border-radius: 999px;
-    background: var(--track);
-    overflow: hidden;
-}
-
-.dim-fill {
-    height: 100%;
-    border-radius: 999px;
-    transform-origin: left center;
-    animation: growX 1s var(--ease) both;
-}
-
-.risk-row {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-left: 3px solid var(--rose);
-    border-radius: 12px;
-    padding: .85rem 1.05rem;
-    margin-bottom: .65rem;
-    box-shadow: var(--shadow-sm);
-    transition: border-color .25s var(--ease);
-}
-.risk-row:hover { border-color: var(--line-strong); border-left-color: var(--rose); }
-
-.risk-row .risk-title { font-weight: 700; font-size: .92rem; color: #FF8A95; margin-bottom: .25rem; }
-.risk-row .risk-ev { color: var(--text); font-size: .88rem; line-height: 1.55; }
-
-.legend {
-    display: flex; flex-wrap: wrap; gap: .4rem .9rem;
-    margin-top: .6rem; font-size: .82rem;
-    color: var(--muted); justify-content: center;
-}
-.legend .lg { display: inline-flex; align-items: center; gap: .35rem; }
-.legend i { width: 10px; height: 10px; border-radius: 4px; display: inline-block; }
-
-.dash-title {
+.stApp .dash-title {
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: 1.02rem;
     font-weight: 700;
     margin: .4rem 0 .8rem;
-    color: var(--ink);
+    color: var(--heading);
 }
-
 .kpi-card {
-    position: relative;
-    overflow: hidden;
-    background: var(--panel);
+    background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 1.1rem 1.3rem;
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
     box-shadow: var(--shadow);
     margin-bottom: 1rem;
+    min-height: 8.2rem;
 }
-
-.kpi-card::before {
-    content: "";
-    position: absolute;
-    left: 0; right: 0; top: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--gold), transparent 70%);
-}
-
-.kpi-label {
-    font-size: .7rem;
-    font-weight: 700;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--muted);
-}
-
-.kpi-value {
-    font-family: var(--font-display);
-    font-size: 1.9rem;
-    font-weight: 700;
-    color: var(--ink);
-    margin: .35rem 0;
-}
-
-.kpi-sub { font-size: .84rem; color: var(--muted); }
-
-.level-badge {
+.kpi-label { font-size: .82rem; font-weight: 600; color: var(--muted); }
+.kpi-value { font-family: var(--font-display); font-size: 1.85rem; font-weight: 700; color: var(--heading); margin: .35rem 0; }
+.kpi-sub { font-size: .82rem; color: var(--muted); }
+.stApp .level-badge {
     display: inline-block;
-    font-size: .9rem;
+    font-size: .92rem;
     font-weight: 700;
-    letter-spacing: .06em;
+    letter-spacing: .05em;
     padding: .22rem .85rem;
     border-radius: 999px;
-    border: 1px solid;
+    border: 2px solid;
+    color: var(--heading);
 }
-
-.radar-head {
-    display: flex; justify-content: space-between; align-items: center;
-    flex-wrap: wrap; gap: .6rem; margin-bottom: .8rem;
-}
-
-.chip {
-    font-size: .78rem;
-    font-weight: 600;
-    padding: .3rem .9rem;
-    border-radius: 999px;
-    border: 1px solid;
-}
-
+.radar-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem; margin-bottom: .8rem; }
+.stApp .chip { font-size: .8rem; font-weight: 700; padding: .3rem .9rem; border-radius: 999px; border: 1px solid; color: var(--heading); }
 .radar-wrap {
     display: grid;
-    grid-template-columns: minmax(240px, 1fr) 1.2fr;
-    gap: 1.6rem;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 1.8rem;
     align-items: center;
 }
+.radar-plot { max-width: 540px; width: 100%; margin: 0 auto; }
+.factor { margin-bottom: 1.05rem; }
+.factor-top { display: flex; justify-content: space-between; font-size: .9rem; font-weight: 600; margin-bottom: .4rem; color: var(--text); }
 
-.factor { margin-bottom: 1.1rem; }
-
-.factor-top {
-    display: flex; justify-content: space-between;
-    font-size: .9rem; font-weight: 600;
-    margin-bottom: .4rem; color: var(--text);
+.risk-row {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: .85rem 1.05rem;
+    margin-bottom: .65rem;
+    box-shadow: var(--shadow);
 }
+.risk-row .risk-title { font-weight: 700; font-size: .92rem; color: var(--heading); margin-bottom: .25rem; }
+.risk-row .risk-ev { color: var(--text); font-size: .87rem; line-height: 1.55; overflow-wrap: anywhere; }
 
 /* ---------- Scrollbars ---------- */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: rgba(147, 162, 255, .22); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
-::-webkit-scrollbar-thumb:hover { background: rgba(230, 185, 106, .5); background-clip: content-box; border: 2px solid transparent; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
 
 /* ---------- Sticky pill navbar ---------- */
-:root {
-    --st-header-h: 3rem;     /* Streamlit header height (slimmed above) */
-    --navbar-h: 3.25rem;     /* pill navbar height */
-    --section-gap: 3rem;     /* keep equal to .section-head margin-top */
-}
-
-/* Smooth scrolling has to be set on the element that actually scrolls.
-   In Streamlit that is the main container, not <html>. */
 html, body, .stApp,
-[data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {
-    scroll-behavior: smooth;
-}
+[data-testid="stAppViewContainer"], [data-testid="stMain"], section.main { scroll-behavior: smooth; }
 
-/* position: sticky only works on the Streamlit wrapper around the markdown
-   (the inner div's parent is only as tall as the div itself). */
+/* position: sticky only works on the Streamlit wrapper around the markdown. */
 [data-testid="stElementContainer"]:has(.pill-nav),
 .element-container:has(.pill-nav) {
     position: sticky;
     top: var(--st-header-h);
     z-index: 999;
 }
-
 .pill-nav {
     display: flex;
     align-items: center;
-    gap: .5rem;
+    gap: .35rem;
     box-sizing: border-box;
     height: var(--navbar-h);
     margin: 0 0 .25rem;
-    padding: 0 .6rem;
+    padding: 0 .5rem;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    border-radius: var(--radius);
-    background: rgba(15, 23, 41, 0.9);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    border-radius: var(--radius-sm);
+    background: var(--card);
     border: 1px solid var(--line);
-    box-shadow: 0 12px 30px -20px rgba(0, 0, 0, 0.8);
+    box-shadow: var(--shadow);
 }
 .pill-nav::-webkit-scrollbar { display: none; }
-
 .stApp .pill-nav a {
     flex: none;
     display: inline-flex;
     align-items: center;
-    padding: .46rem 1rem;
-    border-radius: 999px;
-    border: 1px solid var(--line-strong);
-    background: var(--panel);
-    color: var(--muted) !important;
+    gap: .45rem;
+    padding: .45rem .85rem;
+    border-radius: 8px;
+    color: var(--heading);
     font-size: .82rem;
     font-weight: 600;
     line-height: 1.2;
     white-space: nowrap;
     text-decoration: none !important;
-    cursor: pointer;
-    transition:
-        background .22s var(--ease),
-        border-color .22s var(--ease),
-        color .22s var(--ease),
-        transform .22s var(--ease),
-        box-shadow .22s var(--ease);
 }
-
-.stApp .pill-nav a:hover,
-.stApp .pill-nav a:focus-visible {
-    background: var(--gold-soft);
-    border-color: var(--gold-line);
-    color: var(--gold) !important;
-    transform: translateY(-1px);
-    outline: none;
-}
-.stApp .pill-nav a:focus-visible { box-shadow: 0 0 0 2px var(--gold-line); }
-
-.stApp .pill-nav a:active {
-    transform: translateY(0) scale(.97);
-    background: rgba(230, 185, 106, 0.2);
-}
+.stApp .pill-nav a:hover, .stApp .pill-nav a:focus-visible { background: var(--accent-soft); outline: none; }
+.stApp .pill-nav a:focus-visible { box-shadow: 0 0 0 2px var(--accent-line); }
 
 /* ---------- Section anchors ---------- */
-/* A 1px target placed directly above a section. Its -1px bottom margin keeps
-   the layout identical to before, and scroll-margin-top lifts the scroll
-   position so the section title lands just under the sticky navbar. */
-.agent-anchor {
+.agent-anchor, .side-anchor {
     display: block;
     height: 1px;
     margin: 0 0 -1px;
@@ -1082,44 +1033,32 @@ html, body, .stApp,
     pointer-events: none;
     scroll-margin-top: calc(var(--st-header-h) + var(--navbar-h) + 1rem - var(--section-gap));
 }
-
-/* Anchor with no section heading after it (placeholder state). */
-.agent-anchor--flat {
-    scroll-margin-top: calc(var(--st-header-h) + var(--navbar-h) + 1rem);
-}
+.agent-anchor--flat { scroll-margin-top: calc(var(--st-header-h) + var(--navbar-h) + 1rem); }
 [data-testid="stElementContainer"]:has(.agent-anchor--flat) { margin-bottom: -1rem; }
-
 .topbar { scroll-margin-top: calc(var(--st-header-h) + var(--navbar-h) + 1rem); }
 
-@media (max-width: 800px) {
-    :root { --section-gap: 2.2rem; --navbar-h: 3rem; }   /* 2.2rem = mobile .section-head margin-top */
-    .stApp .pill-nav a { padding: .42rem .85rem; font-size: .78rem; }
-}
-
 /* ---------- Responsive ---------- */
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {
     .ov-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .stApp .page-head h1 { font-size: 2rem; }
-}
-
-@media (max-width: 800px) {
     .radar-wrap { grid-template-columns: 1fr; }
+}
+@media (max-width: 800px) {
+    :root { --section-gap: 2rem; --navbar-h: 3rem; }
     .block-container { padding-left: 1rem; padding-right: 1rem; }
-    .stApp .page-head h1 { font-size: 1.7rem; }
-    .section-head { margin-top: 2.2rem; gap: .8rem; }
-    .stApp .section-head h2 { font-size: 1.2rem; }
-    .section-head .icon { width: 40px; height: 40px; }
-    .topbar .status-row .status-pill:nth-child(2) { display: none; }
+    .stApp .page-head h1 { font-size: 1.55rem; }
+    .page-head { padding: 1.25rem 1.2rem; }
+    .stApp .section-head h2 { font-size: 1.15rem; }
+    .dash-card { padding: 1rem; }
 }
-
-@media (max-width: 520px) {
+@media (max-width: 480px) {
     .ov-grid { grid-template-columns: 1fr; }
+    .ov-card.wide { grid-column: span 1; }
+    .hero-health { justify-content: center; text-align: center; }
+    .stApp .hero-body .hero-title { justify-content: center; }
 }
-
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: .001ms !important;
-        animation-iteration-count: 1 !important;
         transition-duration: .001ms !important;
         scroll-behavior: auto !important;
     }
@@ -1127,7 +1066,10 @@ html, body, .stApp,
 </style>
 """
 
-st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+st.markdown(
+    theme_css_variables(active_theme()) + CUSTOM_CSS,
+    unsafe_allow_html=True,
+)
 
 
 # --------------------------------------------------
@@ -1169,6 +1111,10 @@ def nav_anchor(anchor_id, flat=False):
 def section_header(icon, title, subtitle, anchor_id=None):
     anchor = re.sub(r"[^a-z0-9]+", "-", str(title).lower()).strip("-")
     anchor_html = nav_anchor(anchor_id) if anchor_id else ""
+    anchor_html += "".join(
+        f'<div id="{side_id}" class="side-anchor"></div>'
+        for side_id in SIDE_ANCHORS.get(anchor_id, ())
+    )
     st.markdown(
         f"""
         {anchor_html}
@@ -1181,36 +1127,66 @@ def section_header(icon, title, subtitle, anchor_id=None):
     )
 
 
-# Sticky pill navbar: edit this list to add, remove or rename pills.
-# (anchor id, icon, label). Each id must match an anchor_id passed to
+# Sticky navbar: edit this list to add, remove or rename items.
+# (anchor id, icon name, label). Each id must match an anchor_id passed to
 # section_header() (or an existing element id such as "overview").
 NAV_ITEMS = [
-    ("overview",            "🏠", "Overview"),
-    ("nav-ingestion",       "📁", "Ingestion"),
-    ("nav-updates",         "🔄", "Updates"),
-    ("nav-analysis-agents", "🎯", "Scope · Risk · Blockers"),
-    ("nav-insight-agents",  "🚀", "Docs · Health · Chat"),
-    ("nav-dashboard",       "📈", "Dashboard"),
+    ("overview",            "overview", "Overview"),
+    ("nav-ingestion",       "upload",   "Ingestion"),
+    ("nav-updates",         "update",   "Updates"),
+    ("nav-analysis-agents", "target",   "Scope · Risk · Blockers"),
+    ("nav-insight-agents",  "write",    "Docs · Health · Chat"),
+    ("nav-dashboard",       "chart",    "Dashboard"),
 ]
+
+# Extra scroll targets, so each sidebar item can be highlighted on its own.
+SIDE_ANCHORS = {
+    "nav-analysis-agents": ("side-scope", "side-risk", "side-blockers"),
+    "nav-insight-agents": ("side-docs", "side-health", "side-chat"),
+}
+
+# sidebar link target -> URL hashes that mark it as active
+SIDE_ACTIVE = {
+    "overview": ("overview",),
+    "document-ingestion": ("document-ingestion", "nav-ingestion"),
+    "add-updates": ("add-updates", "nav-updates"),
+    "side-scope": ("side-scope", "nav-analysis-agents"),
+    "side-risk": ("side-risk",),
+    "side-blockers": ("side-blockers",),
+    "side-docs": ("side-docs", "nav-insight-agents"),
+    "side-health": ("side-health",),
+    "side-chat": ("side-chat",),
+    "milestone-4-insights-dashboard": ("milestone-4-insights-dashboard", "nav-dashboard"),
+}
 
 
 def render_navbar():
     links = "".join(
-        f'<a href="#{anchor}" target="_self">{icon} {esc(label)}</a>'
-        for anchor, icon, label in NAV_ITEMS
+        f'<a href="#{anchor}" target="_self">{icon(icon_name, 15)}{esc(label)}</a>'
+        for anchor, icon_name, label in NAV_ITEMS
     )
 
-    # Highlights the pill of the section currently targeted by the URL hash
-    # (pure CSS, no JavaScript needed).
-    active_selectors = ",".join(
+    # Highlights the navbar and sidebar item targeted by the URL hash
+    # (pure CSS, no JavaScript needed). Overview is active by default.
+    pill_selectors = [
         f'.stApp:has(#{anchor}:target) .pill-nav a[href="#{anchor}"]'
         for anchor, _, _ in NAV_ITEMS
-    )
+    ]
+    side_selectors = [
+        f'.stApp:has(#{target}:target) .nav a[href="#{href}"]'
+        for href, targets in SIDE_ACTIVE.items()
+        for target in targets
+    ]
+    pill_selectors.append('.stApp:not(:has(:target)) .pill-nav a[href="#overview"]')
+    side_selectors.append('.stApp:not(:has(:target)) .nav a[href="#overview"]')
+
+    selectors = pill_selectors + side_selectors
+    active = ",".join(selectors)
+    active_children = ",".join(f"{selector} .ic" for selector in selectors)
     active_css = (
-        f"<style>{active_selectors}{{"
-        "background:var(--gold);border-color:var(--gold);"
-        "color:#1B1406 !important;"
-        "box-shadow:0 6px 16px -8px rgba(230,185,106,.55);}</style>"
+        f"<style>{active}{{"
+        "background:var(--nav-active-bg);color:var(--nav-active-text);}"
+        f"{active_children}{{color:var(--nav-active-text);}}</style>"
     )
 
     st.markdown(
@@ -1229,16 +1205,156 @@ def stat_tile(label, value):
     )
 
 
+def rich(value):
+    """
+    Escaped text for use inside an HTML card: line breaks are kept and a
+    dollar sign is never read as the start of a formula.
+    """
+    return re.sub(r"\r\n|\r|\n", "<br>", esc(value).replace("$", "&#36;"))
+
+
+def has_value(value):
+    return value is not None and value != "" and value != [] and value != {}
+
+
+def format_value(value):
+    """Readable HTML for a string, list or dictionary taken from an agent."""
+
+    if isinstance(value, dict):
+        return "<br>".join(
+            f"<b>{rich(str(key).replace('_', ' ').capitalize())}:</b> {format_value(item)}"
+            for key, item in value.items()
+            if has_value(item)
+        )
+
+    if isinstance(value, (list, tuple)):
+        return "<br>".join(format_value(item) for item in value)
+
+    return rich(value)
+
+
+def field_html(label, value, css_class=""):
+    return (
+        f'<div class="field {css_class}"><span class="field-label">{esc(label)}</span>'
+        f'<div class="field-value">{format_value(value)}</div></div>'
+    )
+
+
+def priority_tone(priority):
+    """Colour class for a priority that the agent itself has supplied."""
+    return {
+        "critical": "p-high",
+        "high": "p-high",
+        "medium": "p-medium",
+        "moderate": "p-medium",
+        "low": "p-low",
+    }.get(str(priority).strip().lower(), "")
+
+
+def first_field(record, keys):
+    """(key, value) of the first of `keys` that the record actually holds."""
+    for key in keys:
+        if has_value(record.get(key)):
+            return key, record[key]
+    return None, None
+
+
+# Icon shown on a card, chosen from its title.
+CARD_ICONS = {
+    "Project Goals": "target",
+    "Deliverables": "box",
+    "Milestones": "flag",
+    "Timelines": "calendar",
+    "Responsibilities": "users",
+    "Blockers": "alert",
+    "Pending Decisions": "decision",
+    "Pending decisions": "decision",
+    "Action Items": "check",
+    "Action items": "check",
+    "Recommended actions": "check",
+    "Recent updates": "update",
+    "Example questions": "chat",
+    "Generated User Stories": "users",
+    "Risk Register": "shield",
+    "Document library": "docs",
+}
+
+
 def list_card(title, items, empty_message, css_class=""):
+    count = ""
+
     if items:
-        body = "<ul>" + "".join(
-            f"<li>{esc(i)}</li>" for i in items
+        body = '<ul class="rows">' + "".join(
+            f"<li>{format_value(i)}</li>" for i in items
         ) + "</ul>"
+        if isinstance(items, (list, tuple)):
+            count = f'<span class="count">{len(items)}</span>'
     else:
         body = f'<p class="empty">{esc(empty_message)}</p>'
 
     st.markdown(
-        f'<div class="card {css_class}"><h4>{esc(title)}</h4>{body}</div>',
+        f'<div class="card {css_class}"><div class="card-head"><div class="card-title">'
+        f'<div class="ov-ico">{icon(CARD_ICONS.get(title, "docs"), 16)}</div>'
+        f"<h4>{esc(title)}</h4></div>{count}</div>{body}</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def group_head_html(title, count=None, css_class=""):
+    badge = f'<span class="count">{esc(count)}</span>' if count is not None else ""
+    return (
+        f'<div class="group-head {css_class}">'
+        f'<div class="ov-ico">{icon(CARD_ICONS.get(title, "docs"), 16)}</div>'
+        f'<span class="group-title">{esc(title)}</span>{badge}</div>'
+    )
+
+
+def item_card_html(item, kicker, css_class=""):
+    """
+    One card for a blocker, decision, action item or user story. Plain text
+    is shown as it is; a dictionary shows only the fields it contains.
+    """
+
+    if not isinstance(item, dict):
+        return (
+            f'<div class="item-card {css_class}"><div class="item-top">'
+            f'<span class="item-id">{esc(kicker)}</span></div>'
+            f'<div class="item-body">{format_value(item)}</div></div>'
+        )
+
+    title_key, title = first_field(item, ("title", "name"))
+    priority_key, priority = first_field(item, ("priority", "severity"))
+    badge = f'<span class="badge">{rich(priority)}</span>' if priority_key else ""
+    title_html = f'<span class="item-title">{rich(title)}</span>' if title_key else ""
+    fields = "".join(
+        field_html(str(key).replace("_", " ").capitalize(), value)
+        for key, value in item.items()
+        if key not in (title_key, priority_key) and has_value(value)
+    )
+    tone = priority_tone(priority) if priority_key else ""
+
+    return (
+        f'<div class="item-card {css_class} {tone}"><div class="item-top">'
+        f'<span class="item-id">{esc(kicker)}</span>{badge}</div>'
+        f"{title_html}{fields}</div>"
+    )
+
+
+def item_section(title, items, empty_message, item_label, css_class=""):
+    """A titled section holding one card per item."""
+
+    items = items or []
+
+    if items:
+        body = '<div class="item-grid">' + "".join(
+            item_card_html(item, f"{item_label} {number}", css_class)
+            for number, item in enumerate(items, start=1)
+        ) + "</div>"
+    else:
+        body = f'<div class="item-grid"><p class="empty">{esc(empty_message)}</p></div>'
+
+    st.markdown(
+        group_head_html(title, len(items), css_class) + body,
         unsafe_allow_html=True,
     )
 
@@ -1386,6 +1502,81 @@ def risk_row_html(risk):
     )
 
 
+def risk_card_html(risk):
+    """
+    Full card for one risk record. Only fields present in the record are
+    shown, and no score or priority is calculated here.
+    """
+
+    title_key, title = first_field(risk, ("title", "risk_title"))
+    heading = title if title_key else risk.get("risk_type", "Unknown")
+
+    priority_key, priority = first_field(
+        risk, ("priority", "risk_priority", "severity", "criticality", "risk_level")
+    )
+    badge = f'<span class="badge">{rich(priority)} priority</span>' if priority_key else ""
+    tone = priority_tone(priority) if priority_key else ""
+
+    facts = []
+
+    if title_key:
+        facts.append(("Category", risk.get("risk_type", "Unknown")))
+
+    category_key, category = first_field(risk, ("category", "risk_category"))
+    if category_key:
+        facts.append(("Category", category))
+
+    # Same rule as risk_meta_pills: shown only when the document states them.
+    for label, key in (("Likelihood", "likelihood"), ("Impact", "impact")):
+        if isinstance(risk.get(key), int):
+            facts.append((label, f"{risk[key]}/5 (stated)"))
+
+    for label, keys in (
+        ("Risk score", ("risk_score", "score")),
+        ("Confidence", ("confidence",)),
+        ("Status", ("mitigation_status", "status")),
+    ):
+        key, value = first_field(risk, keys)
+        if key:
+            facts.append((label, value))
+
+    body = ""
+
+    if facts:
+        body += '<div class="meta-grid">' + "".join(
+            field_html(label, value) for label, value in facts
+        ) + "</div>"
+
+    description_key, description = first_field(risk, ("description", "risk_description"))
+    if description_key:
+        body += field_html("Description", description)
+
+    body += field_html("Supporting evidence", risk.get("evidence", "N/A"), "evidence")
+
+    mitigation_key, mitigation = first_field(
+        risk, ("mitigation", "recommended_mitigation")
+    )
+    if mitigation_key:
+        body += field_html("Recommended mitigation", mitigation)
+
+    keywords = "".join(
+        f'<span class="pill">{esc(k)}</span>'
+        for k in risk.get("matched_keywords", [])
+    )
+    sources = risk_meta_pills({
+        key: risk.get(key)
+        for key in ("source_document", "source_line", "also_found_in")
+    })
+
+    return (
+        f'<div class="item-card {tone}"><div class="item-top">'
+        f'<span class="item-id">Potential risk · {esc(risk.get("risk_id", ""))}</span>'
+        f"{badge}</div>"
+        f'<span class="item-title">{rich(heading)}</span>'
+        f"{body}<div>{keywords}{sources}</div></div>"
+    )
+
+
 # --------------------------------------------------
 # SIDEBAR
 # --------------------------------------------------
@@ -1445,6 +1636,10 @@ _ICON_PATHS = {
     "alert": '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',
     "check": '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
     "box": '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+    "flag": '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    "calendar": '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    "users": '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5.5a3 3 0 0 1 0 5.5M18 14.5a6 6 0 0 1 3 5.5"/>',
+    "decision": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.01"/>',
     "lock": '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 }
 
@@ -1464,10 +1659,47 @@ def nav_link(href, icon_name, label):
 
 def overview_tile(icon_name, tone, label, value, sub):
     return (
-        f'<div class="ov-card {tone}"><div class="ov-ico">{icon(icon_name, 17)}</div>'
-        f'<span class="ov-label">{esc(label)}</span>'
+        f'<div class="ov-card {tone}"><div class="ov-top">'
+        f'<div class="ov-ico">{icon(icon_name, 17)}</div>'
+        f'<span class="ov-label">{esc(label)}</span></div>'
         f'<span class="ov-value">{esc(value)}</span>'
         f'<span class="ov-sub">{esc(sub)}</span></div>'
+    )
+
+
+# Same status colours as the insights dashboard.
+STATUS_TONES = {
+    "Healthy": "success",
+    "Moderate Risk": "warning",
+    "High Risk": "orange",
+    "Critical": "error",
+}
+
+
+def health_hero_html(title, value, score, status, note):
+    """Prominent card with a score ring; `value` and `note` are shown as given."""
+
+    try:
+        percent = max(0.0, min(float(score), 100.0))
+    except (TypeError, ValueError):
+        percent = 0.0
+
+    tone = STATUS_TONES.get(status, "accent")
+    badge = (
+        f'<span class="status-badge" style="--clr:var(--{tone})">'
+        f'<i class="status-dot"></i>{esc(status)}</span> '
+        if status else ""
+    )
+    note_html = f'<span class="hero-sub">{esc(note)}</span>' if note else ""
+
+    return (
+        '<div class="hero-health">'
+        f'<div class="ring" style="--pct:{percent};--clr:var(--{tone})">'
+        f'<div class="ring-inner"><span>{esc(value)}</span></div></div>'
+        '<div class="hero-body">'
+        f'<span class="hero-title">{icon("heart", 18)}{esc(title)}</span>'
+        f'<span class="hero-value">{esc(value)}</span>'
+        f"{badge}{note_html}</div></div>"
     )
 
 
@@ -1525,16 +1757,26 @@ def render_overview(slot):
         )
         docs_sub = "Stories, risks and actions"
 
+    health_state = (
+        state.health_results if isinstance(state.health_results, dict) else {}
+    )
+
     slot.markdown(
-        '<div class="ov-grid">'
-        + overview_tile("docs", "", "Documents processed", documents, "Indexed this session")
-        + overview_tile("box", "teal", "Chunks stored", state.total_chunks, "In the vector store")
-        + overview_tile("shield", "gold", "Identified risks", risks, "Risk detection findings")
-        + overview_tile("alert", "rose", "Total blockers", blockers, "From blocker analysis")
-        + overview_tile("check", "", "Action items", actions, "Pending follow-ups")
-        + overview_tile("target", "teal", "Deliverables", deliverables, "Scope agent output")
-        + overview_tile("heart", "amber", "Project health", health_value, health_sub)
-        + overview_tile("write", "gold", "Generated documentation", docs_value, docs_sub)
+        health_hero_html(
+            "Overall project health",
+            health_value,
+            health_state.get("overall_score", 0),
+            str(health_state.get("status", "")),
+            health_sub,
+        )
+        + '<div class="ov-grid">'
+        + overview_tile("docs", "", "Documents indexed", documents, "Indexed this session")
+        + overview_tile("shield", "amber", "Risks identified", risks, "Risk detection findings")
+        + overview_tile("alert", "rose", "Open blockers", blockers, "From blocker analysis")
+        + overview_tile("check", "teal", "Action items", actions, "Pending follow-ups")
+        + overview_tile("target", "", "Deliverables", deliverables, "Scope agent output")
+        + overview_tile("box", "", "Chunks stored", state.total_chunks, "In the vector store")
+        + overview_tile("write", "wide", "Generated documentation", docs_value, docs_sub)
         + "</div>",
         unsafe_allow_html=True,
     )
@@ -1544,9 +1786,10 @@ with st.sidebar:
     st.markdown(
         '<div class="side-brand"><div class="mark">' + icon("brand", 20) + '</div>'
         '<div><span class="name">Project Intelligence</span>'
-        '<span class="tag">Intelligence platform</span></div></div>',
+        '<span class="tag">AI Project Intelligence &amp; Risk Advisor</span></div></div>',
         unsafe_allow_html=True,
     )
+    st.toggle("Dark mode", value=True, key=THEME_KEY)
     st.divider()
 
     st.markdown(
@@ -1556,12 +1799,12 @@ with st.sidebar:
         + nav_link("add-updates", "update", "Incremental upload")
         + '</div>'
         '<div class="side-label">Project intelligence</div><div class="nav">'
-        + nav_link("project-intelligence-agents", "target", "Scope & Deliverables")
-        + nav_link("project-intelligence-agents", "shield", "Risk Intelligence")
-        + nav_link("project-intelligence-agents", "tasks", "Blockers & Actions")
-        + nav_link("milestone-3-project-intelligence", "write", "Documentation generation")
-        + nav_link("milestone-3-project-intelligence", "heart", "Project health")
-        + nav_link("milestone-3-project-intelligence", "chat", "Project assistant")
+        + nav_link("side-scope", "target", "Scope & Deliverables")
+        + nav_link("side-risk", "shield", "Risk Intelligence")
+        + nav_link("side-blockers", "tasks", "Blockers & Actions")
+        + nav_link("side-docs", "write", "Documentation generation")
+        + nav_link("side-health", "heart", "Project health")
+        + nav_link("side-chat", "chat", "Project assistant")
         + '</div>'
         '<div class="side-label">Analytics & insights</div><div class="nav">'
         + nav_link("milestone-4-insights-dashboard", "chart", "Project insights")
@@ -1603,23 +1846,28 @@ with st.sidebar:
 # HERO
 # --------------------------------------------------
 
+def render_topbar(slot):
+    slot.markdown(
+        '<div class="topbar" id="overview">'
+        '<div class="crumbs">' + icon("book", 17)
+        + '<span>Project Intelligence</span><b>/</b><strong>Overview</strong></div>'
+        '<div class="status-row">'
+        '<span class="status-pill"><i></i>App running</span>'
+        f'<span class="status-pill"><i></i>{len(st.session_state.processed_documents)} documents indexed</span>'
+        '</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
 render_navbar()
 
-st.markdown(
-    '<div class="topbar" id="overview">'
-    '<div class="crumbs">' + icon("book", 17)
-    + '<span>Project Intelligence</span><b>/</b><strong>Overview</strong></div>'
-    '<div class="status-row">'
-    '<span class="status-pill"><i></i>App running</span>'
-    f'<span class="status-pill"><i></i>{len(st.session_state.processed_documents)} documents indexed</span>'
-    '</div></div>',
-    unsafe_allow_html=True,
-)
+topbar_slot = st.empty()
+render_topbar(topbar_slot)
 
 st.markdown(
     """
     <div class="page-head">
-        <span class="eyebrow">Workspace</span>
+        <span class="eyebrow">Project workspace</span>
         <h1>AI Project Intelligence &amp; <em>Risk Advisor</em></h1>
         <p>Upload project documents, search their contents, and analyze
         scope, risks, blockers, and action items.</p>
@@ -1636,10 +1884,19 @@ overview_slot = st.empty()
 # --------------------------------------------------
 
 section_header(
-    "📁",
+    icon("upload", 21),
     "Document ingestion",
     "Upload PDF, Word, CSV, or text files",
     anchor_id="nav-ingestion",
+)
+
+st.markdown(
+    '<div class="upload-help"><div class="txt"><div class="ov-ico">'
+    + icon("upload", 17)
+    + '</div><div><strong>Drag and drop project documents below, or browse</strong>'
+    '<small>Add one or more files, then select Process Documents.</small></div></div>'
+    '<div class="formats"><span>PDF</span><span>DOCX</span><span>CSV</span><span>TXT</span></div></div>',
+    unsafe_allow_html=True,
 )
 
 uploaded_files = st.file_uploader(
@@ -1660,7 +1917,11 @@ if st.button("Process Documents", type="primary"):
 
         for uploaded_file in uploaded_files:
 
-            st.subheader(f"📄 {uploaded_file.name}")
+            st.markdown(
+                '<div class="file-head"><div class="ov-ico">' + icon("docs", 17)
+                + f'</div><span class="name">{rich(uploaded_file.name)}</span></div>',
+                unsafe_allow_html=True,
+            )
 
             try:
                 text = extract_text(uploaded_file)
@@ -1741,6 +2002,41 @@ if st.button("Process Documents", type="primary"):
         )
 
 
+def render_document_library():
+    """Cards for the documents indexed in this session (read-only)."""
+
+    cards = ""
+
+    for name, text in st.session_state.processed_documents.items():
+
+        details = [
+            name.rsplit(".", 1)[-1].upper() if "." in name else "FILE",
+            f"{len(text):,} characters",
+        ]
+
+        try:
+            details.append(f"{get_chunk_count(name)} chunks")
+        except Exception:
+            pass  # the chunk count is optional information
+
+        cards += (
+            '<div class="doc-card"><div class="ov-ico">' + icon("docs", 17) + "</div>"
+            f'<div class="doc-info"><span class="doc-name">{rich(name)}</span>'
+            f'<span class="doc-meta">{esc(" · ".join(details))}</span>'
+            '<span class="badge ok">✓ Indexed</span></div></div>'
+        )
+
+    if cards:
+        st.markdown(
+            group_head_html("Document library", len(st.session_state.processed_documents))
+            + f'<div class="item-grid">{cards}</div>',
+            unsafe_allow_html=True,
+        )
+
+
+render_document_library()
+
+
 # --------------------------------------------------
 # MODULE 1B: INCREMENTAL UPDATES (MILESTONE 4)
 # --------------------------------------------------
@@ -1754,7 +2050,7 @@ st.session_state.setdefault("processed_update_hashes", [])
 st.session_state.setdefault("failed_update_hashes", [])
 
 section_header(
-    "🔄",
+    icon("update", 21),
     "Add updates",
     "Add meeting notes or progress updates; the knowledge base updates automatically",
     anchor_id="nav-updates",
@@ -1993,7 +2289,7 @@ else:
 # --------------------------------------------------
 
 section_header(
-    "🧠",
+    icon("target", 21),
     "Project intelligence agents",
     "Scope, risks, blockers, and next steps",
     anchor_id="nav-analysis-agents",
@@ -2035,9 +2331,9 @@ else:
     st.write("")
 
     tab_scope, tab_risk, tab_blockers = st.tabs([
-        "🎯 Scope & Deliverables",
-        "⚠️ Risk Detection",
-        "🚧 Blockers & Actions"
+        "Scope & Deliverables",
+        "Risk Detection",
+        "Blockers & Actions"
     ])
 
     # ----------------------------------------------
@@ -2067,11 +2363,11 @@ else:
         if st.session_state.scope_results is not None:
 
             labels = {
-                "goals": "🎯 Project Goals",
-                "deliverables": "📦 Deliverables",
-                "milestones": "🏁 Milestones",
-                "timelines": "🗓️ Timelines",
-                "responsibilities": "👥 Responsibilities"
+                "goals": "Project Goals",
+                "deliverables": "Deliverables",
+                "milestones": "Milestones",
+                "timelines": "Timelines",
+                "responsibilities": "Responsibilities"
             }
 
             left, right = st.columns(2)
@@ -2131,25 +2427,12 @@ else:
 
                 st.write("")
 
-                for risk in risks:
-
-                    keywords = risk.get("matched_keywords", [])
-
-                    pills = "".join(
-                        f'<span class="pill">{esc(k)}</span>'
-                        for k in keywords
-                    )
-
-                    st.markdown(
-                        f"""
-                        <div class="card risk">
-                            <div class="rtype">Potential Risk: {esc(risk.get('risk_id', ''))} · {esc(risk.get('risk_type', 'Unknown'))}</div>
-                            <p><b>Evidence:</b> {esc(risk.get('evidence', 'N/A'))}</p>
-                            {pills}{risk_meta_pills(risk)}
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
+                st.markdown(
+                    '<div class="item-grid">'
+                    + "".join(risk_card_html(risk) for risk in risks)
+                    + "</div>",
+                    unsafe_allow_html=True,
+                )
 
             else:
                 st.info(
@@ -2187,47 +2470,45 @@ else:
 
             blocker_data = st.session_state.blocker_results
 
-            col_a, col_b, col_c = st.columns(3)
+            item_section(
+                "Blockers",
+                blocker_data.get("blockers", []),
+                "No blockers detected.",
+                "Blocker",
+                "blockers"
+            )
 
-            with col_a:
-                list_card(
-                    "🚧 Blockers",
-                    blocker_data.get("blockers", []),
-                    "No blockers detected.",
-                    "blockers"
-                )
+            item_section(
+                "Pending Decisions",
+                blocker_data.get("pending_decisions", []),
+                "No pending decisions detected.",
+                "Decision",
+                "decisions"
+            )
 
-            with col_b:
-                list_card(
-                    "🤔 Pending Decisions",
-                    blocker_data.get("pending_decisions", []),
-                    "No pending decisions detected.",
-                    "decisions"
-                )
-
-            with col_c:
-                list_card(
-                    "✅ Action Items",
-                    blocker_data.get("action_items", []),
-                    "No action items detected.",
-                    "actions"
-                )
+            item_section(
+                "Action Items",
+                blocker_data.get("action_items", []),
+                "No action items detected.",
+                "Action",
+                "actions"
+            )
 
     # --------------------------------------------------
     # MODULE 4: MILESTONE 3
     # --------------------------------------------------
 
     section_header(
-        "🚀",
-        "Milestone 3: Project Intelligence",
+        icon("write", 21),
+        "Project Intelligence",
         "Generate documentation, assess project health, and ask questions",
         anchor_id="nav-insight-agents",
     )
 
     tab_docs, tab_health, tab_chat = st.tabs([
-        "📑 Documentation Generator",
-        "📊 Project Health",
-        "💬 Project Assistant"
+        "Documentation Generator",
+        "Project Health",
+        "Project Assistant"
     ])
 
     # ----------------------------------------------
@@ -2262,17 +2543,19 @@ else:
 
         if documentation is not None:
 
-            st.markdown("### User Stories")
-
-            list_card(
+            item_section(
                 "Generated User Stories",
                 documentation.get("user_stories", []),
-                "No user stories generated."
+                "No user stories generated.",
+                "User story"
             )
 
-            st.markdown("### Risk Register")
-
             risk_register = documentation.get("risk_register", [])
+
+            st.markdown(
+                group_head_html("Risk Register", len(risk_register)),
+                unsafe_allow_html=True,
+            )
 
             if risk_register:
 
@@ -2298,31 +2581,29 @@ else:
 
             actions = documentation.get("action_items", {})
 
-            col1, col2, col3 = st.columns(3)
+            item_section(
+                "Blockers",
+                actions.get("blockers", []),
+                "No blockers found.",
+                "Blocker",
+                "blockers"
+            )
 
-            with col1:
-                list_card(
-                    "Blockers",
-                    actions.get("blockers", []),
-                    "No blockers found.",
-                    "blockers"
-                )
+            item_section(
+                "Pending Decisions",
+                actions.get("pending_decisions", []),
+                "No pending decisions found.",
+                "Decision",
+                "decisions"
+            )
 
-            with col2:
-                list_card(
-                    "Pending Decisions",
-                    actions.get("pending_decisions", []),
-                    "No pending decisions found.",
-                    "decisions"
-                )
-
-            with col3:
-                list_card(
-                    "Action Items",
-                    actions.get("action_items", []),
-                    "No action items found.",
-                    "actions"
-                )
+            item_section(
+                "Action Items",
+                actions.get("action_items", []),
+                "No action items found.",
+                "Action",
+                "actions"
+            )
 
     # ----------------------------------------------
     # PROJECT HEALTH SCORING
@@ -2352,46 +2633,74 @@ else:
 
         if health is not None:
 
-            st.markdown("### Overall Project Health")
-
             score = health.get("overall_score", 0)
             status = health.get("status", "Unknown")
+            assessed_count = health.get("assessed_dimensions")
 
-            col1, col2 = st.columns(2)
-
-            with col1:
-                st.metric(
+            st.markdown(
+                health_hero_html(
                     "Overall Health Score",
-                    f"{score}/100"
-                )
-
-                assessed_count = health.get("assessed_dimensions")
-
-                if assessed_count is not None:
-                    st.caption(
-                        f"Based on {assessed_count} of 5 assessed dimensions."
-                    )
-
-            with col2:
-
-                st.markdown("**Project Status**")
-
-                if status == "Healthy":
-                    st.success(status)
-
-                elif status in ("Moderate Risk", "High Risk"):
-                    st.warning(status)
-
-                elif status == "Critical":
-                    st.error(status)
-
-                else:
-                    st.info(status)
+                    f"{score}/100",
+                    score,
+                    status,
+                    f"Based on {assessed_count} of 5 assessed dimensions."
+                    if assessed_count is not None else "",
+                ),
+                unsafe_allow_html=True,
+            )
 
             # An analysis agent failed or returned unusable output: say so
             # instead of silently showing a clean score.
             for agent_error in health.get("agent_errors", []) or []:
                 st.warning(str(agent_error))
+
+            st.markdown("### Health Score Breakdown")
+
+            score_dimensions = [
+                ("Scope Score", "scope_score", "scope"),
+                ("Timeline Score", "timeline_score", "schedule"),
+                ("Risk Score", "risk_score", "risk"),
+                ("Quality Score", "quality_score", "quality"),
+                ("Blocker Score", "blocker_score", "blocker"),
+            ]
+
+            dimension_info = health.get("dimension_status", {}) or {}
+            dimension_cards = ""
+
+            for label, key, status_key in score_dimensions:
+
+                value = health.get(key)
+                info = dimension_info.get(status_key) or {}
+                assessed = info.get("assessed", True)
+                basis = ""
+
+                # Results saved by an older version may lack a score,
+                # and a dimension without evidence has no real score.
+                if value is None or not assessed:
+
+                    shown = "Not assessed"
+                    width = 0
+
+                    if info.get("basis"):
+                        basis = f'<span class="dim-basis">{rich(info["basis"])}</span>'
+
+                else:
+
+                    shown = f"{value}/100"
+                    width = max(0, min(int(value), 100))
+
+                dimension_cards += (
+                    f'<div class="dim-card"><span class="dim-name">{esc(label)}</span>'
+                    f'<span class="dim-value">{esc(shown)}</span>'
+                    '<div class="dim-track"><div class="dim-fill" '
+                    f'style="width:{width}%;background:var(--accent)"></div></div>'
+                    f"{basis}</div>"
+                )
+
+            st.markdown(
+                f'<div class="dim-grid">{dimension_cards}</div>',
+                unsafe_allow_html=True,
+            )
 
             st.markdown("---")
 
@@ -2440,41 +2749,38 @@ else:
                     "to provide a complete assessment."
                 )
 
-            st.markdown("#### 1. Scope Assessment")
+            scope_col, timeline_col = st.columns(2)
 
-            list_card(
-                "Scope Findings",
-                assessment.get("scope", []),
-                "No scope information available."
-            )
+            with scope_col:
+                list_card(
+                    "1. Scope Findings",
+                    assessment.get("scope", []),
+                    "No scope information available."
+                )
 
-            st.markdown("#### 2. Timeline & Risk Assessment")
+                list_card(
+                    "3. Blockers and Pending Decisions",
+                    assessment.get("blockers", []),
+                    "No blockers or pending decisions detected.",
+                    "blockers"
+                )
 
-            list_card(
-                "Timeline and Risk Findings",
-                assessment.get("timeline", []),
-                "No timeline risks detected."
-            )
+            with timeline_col:
+                list_card(
+                    "2. Timeline and Risk Findings",
+                    assessment.get("timeline", []),
+                    "No timeline risks detected."
+                )
 
-            list_card(
-                "Risk Score Findings",
-                assessment.get("risk", []),
-                "No scored risks to report."
-            )
-
-            st.markdown("#### 3. Blocker & Dependency Assessment")
-
-            list_card(
-                "Blockers and Pending Decisions",
-                assessment.get("blockers", []),
-                "No blockers or pending decisions detected."
-            )
+                list_card(
+                    "Risk Score Findings",
+                    assessment.get("risk", []),
+                    "No scored risks to report."
+                )
 
             quality_findings = assessment.get("quality", [])
 
             if quality_findings:
-
-                st.markdown("#### Quality Assessment")
 
                 list_card(
                     "Quality Findings",
@@ -2482,55 +2788,12 @@ else:
                     "No quality evidence available."
                 )
 
-            st.markdown("#### 4. Recommended Actions")
-
             list_card(
-                "Suggested Actions",
+                "4. Suggested Actions",
                 assessment.get("recommendations", []),
-                "No additional recommendations available."
+                "No additional recommendations available.",
+                "actions"
             )
-
-            st.markdown("---")
-            st.markdown("### Health Score Breakdown")
-
-            col1, col2, col3 = st.columns(3)
-            col4, col5, _spare = st.columns(3)
-
-            score_dimensions = [
-                ("Scope Score", "scope_score", "scope", col1),
-                ("Timeline Score", "timeline_score", "schedule", col2),
-                ("Risk Score", "risk_score", "risk", col3),
-                ("Quality Score", "quality_score", "quality", col4),
-                ("Blocker Score", "blocker_score", "blocker", col5),
-            ]
-
-            dimension_info = health.get("dimension_status", {}) or {}
-
-            for label, key, status_key, column in score_dimensions:
-
-                value = health.get(key)
-                info = dimension_info.get(status_key) or {}
-                assessed = info.get("assessed", True)
-
-                with column:
-
-                    # Results saved by an older version may lack a score,
-                    # and a dimension without evidence has no real score.
-                    if value is None or not assessed:
-
-                        st.metric(label, "Not assessed")
-                        st.progress(0.0)
-
-                        if info.get("basis"):
-                            st.caption(info["basis"])
-
-                    else:
-
-                        st.metric(label, f"{value}/100")
-
-                        st.progress(
-                            max(0, min(int(value), 100)) / 100
-                        )
 
     # ----------------------------------------------
     # PROJECT ASSISTANT
@@ -2675,8 +2938,8 @@ else:
     # --------------------------------------------------
 
     section_header(
-        "📈",
-        "Milestone 4: Insights dashboard",
+        icon("chart", 21),
+        "Insights dashboard",
         "Project health at a glance",
         anchor_id="nav-dashboard",
     )
@@ -2713,6 +2976,7 @@ else:
 
         import math
 
+        theme = active_theme()
         width, height = 460, 360
         cx, cy, radius = 230, 178, 110
         label_gap = 26
@@ -2737,18 +3001,18 @@ else:
             dash = "" if level == 100 else ' stroke-dasharray="3 3"'
             parts.append(
                 f'<polygon points="{ring}" fill="none" '
-                f'stroke="#2A3957" stroke-width="1"{dash}/>'
+                f'stroke="{theme["line-strong"]}" stroke-width="1"{dash}/>'
             )
             parts.append(
                 f'<text x="{cx + 4}" y="{cy - radius * level / 100 + 3:.1f}" '
-                f'font-size="8" fill="#5E6C8A">{level}</text>'
+                f'font-size="9.5" fill="{theme["muted"]}">{level}</text>'
             )
 
         for index in range(count):
             x, y = point(index, 100)
             parts.append(
                 f'<line x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" '
-                'stroke="#2A3957" stroke-width="1"/>'
+                f'stroke="{theme["line-strong"]}" stroke-width="1"/>'
             )
 
         shape = " ".join(
@@ -2760,8 +3024,8 @@ else:
         )
 
         parts.append(
-            f'<polygon points="{shape}" fill="rgba(230,185,106,0.18)" '
-            'stroke="#E6B96A" stroke-width="2.5" stroke-linejoin="round"/>'
+            f'<polygon points="{shape}" fill="{theme["accent-soft"]}" '
+            f'stroke="{theme["accent"]}" stroke-width="2.5" stroke-linejoin="round"/>'
         )
 
         for index, factor in enumerate(factors):
@@ -2769,11 +3033,11 @@ else:
             label, value = factor[0], factor[1]
             assessed = factor[2] if len(factor) > 2 else True
 
-            dot_color = dash_score_color(value) if assessed else "#5E6C8A"
+            dot_color = dash_score_color(value) if assessed else theme["muted"]
             x, y = point(index, dash_clamp(value))
             parts.append(
                 f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" '
-                f'fill="{dot_color}" stroke="#121B2E" '
+                f'fill="{dot_color}" stroke="{theme["card"]}" '
                 'stroke-width="1.5"/>'
             )
 
@@ -2801,18 +3065,19 @@ else:
 
             parts.append(
                 f'<text x="{lx:.1f}" y="{name_y:.1f}" text-anchor="{anchor}" '
-                f'font-size="12" font-weight="600" fill="#D5DDEC">'
+                f'font-size="13" font-weight="600" fill="{theme["text"]}">'
                 f'{esc(label)}</text>'
                 f'<text x="{lx:.1f}" y="{score_y:.1f}" text-anchor="{anchor}" '
-                f'font-size="11" font-weight="600" fill="{dot_color}">'
+                f'font-size="12" font-weight="600" '
+                f'fill="{dash_text_color(dot_color)}">'
                 f'{esc(score_text)}</text>'
             )
 
         parts.append(
             f'<text x="{cx}" y="{cy + 6}" text-anchor="middle" font-size="26" '
-            f'font-weight="700" fill="#E6B96A" opacity="0.85">{esc(center_value)}</text>'
+            f'font-weight="700" fill="{theme["accent-text"]}">{esc(center_value)}</text>'
             f'<text x="{cx}" y="{cy + 20}" text-anchor="middle" font-size="9" '
-            'fill="#8793AE">health score</text></svg>'
+            f'fill="{theme["muted"]}">health score</text></svg>'
         )
 
         return "".join(parts)
@@ -2826,21 +3091,27 @@ else:
 
 
     def dash_status_color(status_value):
-        return {
-            "Healthy": "#3FD0AE",
-            "Moderate Risk": "#F2B24C",
-            "High Risk": "#F08A4B",
-            "Critical": "#F0626F",
-        }.get(status_value, "#E6B96A")
+        theme = active_theme()
+        return theme[STATUS_TONES.get(status_value, "accent")]
 
 
     def dash_score_color(value):
+        theme = active_theme()
         pct = dash_clamp(value)
         return (
-            "#3FD0AE" if pct >= 70
-            else "#F2B24C" if pct >= 40
-            else "#F0626F"
+            theme["success"] if pct >= 70
+            else theme["warning"] if pct >= 40
+            else theme["error"]
         )
+
+
+    def dash_text_color(color):
+        """Higher-contrast variant of a status colour, for small text."""
+        theme = active_theme()
+        return {
+            theme[name]: theme[f"{name}-text"]
+            for name in ("success", "warning", "error")
+        }.get(color, color)
 
 
     def dash_kpi_card(label, value="", subtitle="", value_html=None):
@@ -2864,11 +3135,15 @@ else:
             assessed = factor[3] if len(factor) > 3 else True
 
             pct = dash_clamp(value)
-            color = dash_score_color(value) if assessed else "#5E6C8A"
+            color = (
+                dash_score_color(value) if assessed
+                else active_theme()["muted"]
+            )
+            text_color = dash_text_color(color)
             score_html = (
-                f'<b style="color:{color}">{int(round(pct))}/100</b>'
+                f'<b style="color:{text_color}">{int(round(pct))}/100</b>'
                 if assessed else
-                f'<b style="color:{color}">{int(round(pct))}/100 '
+                f'<b style="color:{text_color}">{int(round(pct))}/100 '
                 '<span style="font-weight:500;font-size:.78rem">'
                 '(no evidence)</span></b>'
             )
@@ -2905,11 +3180,11 @@ else:
             '<div class="radar-head">'
             '<div class="dash-title" style="margin:0">'
             '🕸️ Project Health Radar – Five Dimensions</div>'
-            f'<span class="chip" style="color:{color};border-color:{color}66;'
+            f'<span class="chip" style="border-color:{color};'
             f'background:{color}1A">Health score {score_text}/100 · '
             f'{esc(status_value)}</span></div>'
             '<div class="radar-wrap">'
-            f'<div>{dash_radar_svg(radar_factors, score_text)}</div>'
+            f'<div class="radar-plot">{dash_radar_svg(radar_factors, score_text)}</div>'
             f'<div>{dash_factor_list(factors)}</div>'
             '</div></div>'
         )
@@ -2989,7 +3264,7 @@ else:
             ]
 
             st.markdown(
-                '<div class="dash-title">📊 Project health scoring</div>',
+                '<div class="dash-title">Project health scoring</div>',
                 unsafe_allow_html=True,
             )
 
@@ -2997,7 +3272,7 @@ else:
 
             kpi_health.markdown(
                 dash_kpi_card(
-                    "📊 Health score",
+                    "Health score",
                     f"{round(health_overall, 2):g}/100",
                     health_status,
                 ),
@@ -3023,7 +3298,7 @@ else:
 
                 kpi_risk.markdown(
                     dash_kpi_card(
-                        "⚠️ Risk score (L × I)",
+                        "Risk score (L × I)",
                         f"{risk_total}/25",
                         risk_sub,
                     ),
@@ -3032,12 +3307,11 @@ else:
 
                 kpi_level.markdown(
                     dash_kpi_card(
-                        "🛡️ Criticality",
+                        "Criticality",
                         value_html=(
                             '<span class="level-badge" '
                             f'style="background:{risk_level_color}22;'
-                            f'color:{risk_level_color};'
-                            f'border-color:{risk_level_color}66">'
+                            f'border-color:{risk_level_color}">'
                             f'{esc(risk_level)}</span>'
                         ),
                     ),
@@ -3047,12 +3321,12 @@ else:
             else:
 
                 kpi_risk.markdown(
-                    dash_kpi_card("⚠️ Risk score (L × I)", "—", "Run risk analysis"),
+                    dash_kpi_card("Risk score (L × I)", "—", "Run risk analysis"),
                     unsafe_allow_html=True,
                 )
 
                 kpi_level.markdown(
-                    dash_kpi_card("🛡️ Criticality", "—"),
+                    dash_kpi_card("Criticality", "—"),
                     unsafe_allow_html=True,
                 )
 
@@ -3081,7 +3355,7 @@ else:
         with risk_col:
 
             st.markdown(
-                f'<div class="dash-title">⚠️ Risks ({risk_count})</div>',
+                f'<div class="dash-title">Risks ({risk_count})</div>',
                 unsafe_allow_html=True,
             )
 
@@ -3108,7 +3382,7 @@ else:
 
         with action_col:
 
-            st.markdown('<div class="dash-title">✅ Next steps</div>', unsafe_allow_html=True)
+            st.markdown('<div class="dash-title">Next steps</div>', unsafe_allow_html=True)
 
             if dash_blockers is not None:
 
@@ -3150,3 +3424,4 @@ else:
 # Fill the overview tiles once the whole run has finished,
 # so they always reflect the latest session state.
 render_overview(overview_slot)
+render_topbar(topbar_slot)
