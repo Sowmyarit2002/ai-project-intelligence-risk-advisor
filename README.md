@@ -95,6 +95,13 @@ python test_documentation_agent.py
 python test_health_score.py
 python test_conversational_agent.py
 
+
+Deployment
+The application is deployed using Streamlit Community Cloud.
+Visit the live application:
+https://ai-project-intelligence-risk-advisorgit-7ewypxhcfy3v4keekqsmm9.streamlit.app/
+The application is connected to the GitHub repository for updates.
+
 Repository
 
 "GitHub – AI Project Intelligence & Risk Advisor" (https://github.com/Sowmyarit2002/ai-project-intelligence-risk-advisor)
