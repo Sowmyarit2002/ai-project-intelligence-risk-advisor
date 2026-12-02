@@ -1,0 +1,6 @@
+streamlit
+pandas
+python-docx
+pypdf
+sentence-transformers
+chromadb
